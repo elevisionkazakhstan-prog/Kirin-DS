@@ -33,7 +33,7 @@ async function download(fileId) {
 }
 
 async function askSearch(chatId, userId, sessionId, text) {
-  const intent = runs.parseIntent(text);
+  const intent = await runs.parseIntent(text);
   const { sessionId: sid, searchId, reply } = runs.create(userId, sessionId, text, intent);
   if (!searchId) { await send(chatId, reply, { reply_markup: { inline_keyboard: openButton() || [] } }); return sid; }
   store.addMessage(sid, userId, 'assistant', 'Запустил поиск…', { search_id: searchId });
@@ -49,7 +49,9 @@ async function askSearch(chatId, userId, sessionId, text) {
   const brief = runs.brief(result, 8);
   const phones = runs.withPhones(result), emails = runs.withEmails(result);
   const tail = `\n\nВсего контактов: ${(result.contacts || []).length}, с телефоном: ${phones}, с email: ${emails}.\nПолный список, скачивание в Excel/TXT и рассылка — в приложении.`;
-  const out = brief + tail;
+  let brain = '';
+  try { brain = await require('./llm').summarize(result, intent, brief); } catch (e) { brain = ''; }
+  const out = brain ? `${brain}\n\n${brief}${tail}` : brief + tail;
   store.addMessage(sid, userId, 'assistant', out, { search_id: searchId });
   await send(chatId, out, { reply_markup: { inline_keyboard: openButton() || [] } });
   return sid;

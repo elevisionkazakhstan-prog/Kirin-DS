@@ -448,6 +448,7 @@
         ${owner ? `<div class="card" style="margin-top:10px">
           <h3>Ключи (видны только руководителю)</h3>
           <label class="field">Gemini API ключ для голоса и фото${s.geminiMask ? ' <span class="tag">сохранён: ' + esc(s.geminiMask) + '</span>' : ''}<input type="password" id="setGemini" placeholder="AIza…" autocomplete="off"></label>
+          <label class="field">DeepSeek API ключ (мозги: разбор запросов и сводки)${s.deepseekMask ? ' <span class="tag">сохранён: ' + esc(s.deepseekMask) + '</span>' : ''}<input type="password" id="setDeepseek" placeholder="sk-…" autocomplete="off"></label>
           <label class="field">GREEN-API idInstance${s.greenId ? ' <span class="tag">' + esc(s.greenId) + '</span>' : ''}<input type="text" id="setGreenId" placeholder="1101000001" autocomplete="off"></label>
           <label class="field">GREEN-API ApiTokenInstance${s.greenMask ? ' <span class="tag">сохранён: ' + esc(s.greenMask) + '</span>' : ''}<input type="password" id="setGreenToken" placeholder="токен" autocomplete="off"></label>
           <button class="btn block" id="saveSettings">Сохранить</button>
@@ -465,6 +466,7 @@
       const save = $('#saveSettings'); if (save) save.onclick = async () => {
         const body = {};
         const g = ($('#setGemini').value || '').trim(); if (g) body.gemini_key = g;
+        const ds = ($('#setDeepseek').value || '').trim(); if (ds) body.deepseek_key = ds;
         const gid = ($('#setGreenId').value || '').trim(); if (gid) body.green_id = gid;
         const gt = ($('#setGreenToken').value || '').trim(); if (gt) body.green_token = gt;
         if (!Object.keys(body).length) return toast('Введите хотя бы одно значение');

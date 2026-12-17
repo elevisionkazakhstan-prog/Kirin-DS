@@ -3,6 +3,7 @@
 const core = require('../leads/core');
 const net = require('../leads/net');
 const lpr = require('../leads/lpr');
+const twogis = require('./twogis');
 const { getSetting } = require('../db');
 
 const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
@@ -141,18 +142,43 @@ function companyContacts(c) {
   return out;
 }
 
-async function researchCompany(h, name, city, onProgress) {
+async function researchCompany(h, name, city, onProgress, hint) {
   const c = core.newCompany(name, city || 'Алматы');
   onProgress(`Ищу сайт: ${name}`);
-  c.website = await findSite(name, city);
-  if (!c.website) { c.notes.push('сайт не найден в веб-поиске'); return { company: c, contacts: [] }; }
+  c.website = (hint && hint.websites && hint.websites[0]) || await findSite(name, city);
+  if (hint && hint.phones) c.phones.push(...hint.phones.map(p => ({ number: p, kind: 'mobile' })));
+  if (hint && hint.emails) c.emails.push(...hint.emails);
+  if (!c.website) { c.notes.push('сайт не найден в веб-поиске'); return { company: c, contacts: [], hint }; }
   try {
     await net.profileSite(h, c, 4);
     onProgress(`Изучаю сайт ${new URL(c.website).host}`);
     const hhArea = city && /астан/i.test(city) ? 'astana' : 'almaty';
-    await lpr.research(h, c, { area: hhArea, maxPages: 10, maxArticles: 2, doNews: true, doHh: true, doTg: true, doLinkedin: true, linkedinKeys: {}, maxLinkedinQueries: 1, timeout: 12000 });
+    await lpr.research(h, c, { area: hhArea, maxPages: 8, maxArticles: 0, doNews: false, doHh: false, doTg: false, doLinkedin: false, linkedinKeys: {}, maxLinkedinQueries: 0, timeout: 9000 });
   } catch (e) { c.notes.push('ошибка: ' + e.message); }
-  return { company: c, contacts: companyContacts(c) };
+  return { company: c, contacts: companyContacts(c), hint };
+}
+
+// Контакты компании из каталога 2ГИС (когда персональных ЛПР не нашли или их мало)
+function directoryRows(name, hint) {
+  const out = [];
+  if (!hint) return out;
+  const src = '2GIS';
+  for (const ph of (hint.phones || []).slice(0, 2)) {
+    out.push({ company: name, website: (hint.websites || [])[0] || '', name: '', position: 'компания, телефон из 2ГИС', role: '', phone: pretty(ph), email: '', email_guess: false, type: 'мобильный/рабочий компании', source: src, confidence: 3, status: 'готов для бота', kind: 'company', address: hint.address || '' });
+  }
+  for (const em of (hint.emails || []).slice(0, 2)) {
+    out.push({ company: name, website: (hint.websites || [])[0] || '', name: '', position: 'компания, e-mail из 2ГИС', role: '', phone: '', email: em, email_guess: false, type: 'общий e-mail', source: src, confidence: 3, status: 'готов для бота', kind: 'company', address: hint.address || '' });
+  }
+  return out;
+}
+function mergeHintContacts(rows, name, hint) {
+  const dir = directoryRows(name, hint);
+  if (!dir.length) return rows;
+  const hasPhone = rows.some(x => x.phone);
+  const hasEmail = rows.some(x => x.email);
+  const extra = dir.filter(d => (d.phone && !hasPhone) || (d.email && !hasEmail));
+  // если персональных строк нет вовсе — отдаём все контакты 2ГИС
+  return rows.length ? rows.concat(extra) : dir;
 }
 
 async function pool(items, limit, fn, onEach) {
@@ -169,9 +195,12 @@ async function searchCompany({ query, city, limit = 10 }, onProgress = () => {})
   const contacts = []; const companies = [];
   let done = 0;
   await pool(names.slice(0, limit), 2, async (name) => {
-    const r = await researchCompany(h, name, city, onProgress);
-    companies.push({ name, website: r.company.website || '', status: r.company.lpr?.status || '', reason: r.company.lpr?.reason || '', people: (r.company.people || []).length });
-    contacts.push(...r.contacts);
+    onProgress(`Ищу компанию: ${name}`);
+    let hint = null;
+    try { hint = await twogis.findCompany(name, city); } catch { /* */ }
+    const r = await researchCompany(h, name, city, onProgress, hint);
+    companies.push({ name: (hint && hint.name) || name, website: r.company.website || '', status: r.company.lpr?.status || '', reason: r.company.lpr?.reason || '', people: (r.company.people || []).length, address: hint?.address || '' });
+    contacts.push(...mergeHintContacts(r.contacts, name, hint));
     onProgress(`Готово: ${name} (${++done}/${names.length})`);
   });
   return { contacts: dedupe(contacts), companies };
@@ -246,11 +275,12 @@ async function osmNiche(q, city, limit = 40) {
   }
   const query = `[out:json][timeout:45];(${sel});out tags center 200;`;
   const sleep = ms => new Promise(r => setTimeout(r, ms));
-  const wait = [3000, 6000, 12000, 20000];
+  const MIRRORS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
+  const wait = [2000, 5000, 10000];
   for (let attempt = 0; attempt <= wait.length; attempt++) {
-    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 65000);
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 25000);
     try {
-      const r = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', signal: ctl.signal, headers: { 'User-Agent': 'elevision-sales-system/1.0', 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'data=' + encodeURIComponent(query) });
+      const r = await fetch(MIRRORS[attempt % MIRRORS.length], { method: 'POST', signal: ctl.signal, headers: { 'User-Agent': 'elevision-sales-system/1.0', 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'data=' + encodeURIComponent(query) });
       if (!r.ok) throw new Error('http ' + r.status);
       const data = await r.json();
       const out = []; const seen = new Set();
@@ -292,17 +322,38 @@ async function nicheCompanies(q, city, limit) {
   return [...found.values()].slice(0, limit);
 }
 
+// 2ГИС: реальные компании ниши в городе с телефонами, email и сайтами
+async function niche2gis(q, city, limit) {
+  const list = await twogis.items(q, city, Math.min(50, Math.max(limit * 2, limit + 6)));
+  const out = []; const seen = new Set();
+  for (const it of list) {
+    if (!it.name || STOP.test(it.name)) continue;
+    const k = it.name.toLowerCase();
+    if (seen.has(k)) continue; seen.add(k); out.push(it);
+    if (out.length >= limit) break;
+  }
+  return out;
+}
+
 async function searchNiche({ query, city, limit = 10 }, onProgress = () => {}) {
   const h = http();
   onProgress(`Ищу компании в нише: ${query}`);
-  const names = await nicheCompanies(query, city, limit);
+  const found = await niche2gis(query, city, limit);
+  let names = found.map(x => x.name);
+  let hints = new Map(found.map(x => [x.name, x]));
+  if (!names.length) {
+    names = await nicheCompanies(query, city, limit);
+    hints = new Map();
+  }
   if (!names.length) throw new Error('Не нашёл компаний в этой нише. Попробуйте написать иначе, например «стоматологии Алматы»');
   const contacts = [], companies = [];
   let done = 0;
+  // параллельно, но не больше 3 сайтов одновременно
   await pool(names, 3, async (name) => {
-    const r = await researchCompany(h, name, city, onProgress);
-    companies.push({ name, website: r.company.website || '', status: r.company.lpr?.status || '', reason: r.company.lpr?.reason || '', people: (r.company.people || []).length });
-    contacts.push(...r.contacts);
+    const hint = hints.get(name) || null;
+    const r = await researchCompany(h, name, city, onProgress, hint);
+    companies.push({ name, website: r.company.website || (hint?.websites || [])[0] || '', status: r.company.lpr?.status || '', reason: r.company.lpr?.reason || '', people: (r.company.people || []).length, phones: hint?.phones || [], address: hint?.address || '' });
+    contacts.push(...mergeHintContacts(r.contacts, name, hint));
     done++; onProgress(`Изучил ${done} из ${names.length}: ${name}`);
   });
   return { contacts: dedupe(contacts), companies };
@@ -325,4 +376,4 @@ async function run(intent, onProgress) {
   throw new Error('Не понял запрос');
 }
 
-module.exports = { run, ddg, findSite, _companyContacts: companyContacts, _parseAny: parseAny, _osmNiche: osmNiche, dedupe };
+module.exports = { run, ddg, findSite, niche2gis, twogis, _companyContacts: companyContacts, _parseAny: parseAny, _osmNiche: osmNiche, dedupe };

@@ -54,7 +54,7 @@ app.get('/api/me', needUser('any'), (req, res) => {
   res.json({
     user: { id: fresh.user_id, name: [fresh.first_name, fresh.last_name].filter(Boolean).join(' '), username: fresh.username, role: fresh.role, status: fresh.status },
     access, note, owner: fresh.role === 'owner', appUrl: process.env.WEBAPP_URL || '',
-    features: { voice: media.configured(), green: mailer.green().ready, gemini: !!creds.get('gemini_key') },
+    features: { voice: media.configured(), green: mailer.green().ready, gemini: !!creds.get('gemini_key'), deepseek: !!creds.get('deepseek_key') },
   });
 });
 app.post('/api/join', needUser('any'), (req, res) => {
@@ -100,11 +100,11 @@ app.get('/api/sessions/:id', needUser(), (req, res) => {
 });
 
 // ---------- Поиск
-app.post('/api/messages', needUser(), (req, res) => {
+app.post('/api/messages', needUser(), async (req, res) => {
   const text = String(req.body.text || '').trim();
   const sessionId = req.body.session_id || null;
   if (!text) return res.status(400).json({ error: 'Пустое сообщение' });
-  const intent = runs.parseIntent(text);
+  const intent = await runs.parseIntent(text);
   // если в сессии ещё нет сообщений — это «Новый поиск», даём ей название
   const before = sessionId ? require('../db').db.prepare('SELECT * FROM tg_sessions WHERE id = ?').get(sessionId) : null;
   const out = runs.create(req.tgUser.user_id, sessionId, text, intent);
@@ -180,6 +180,7 @@ app.get('/api/settings', needUser(), (req, res) => {
 app.post('/api/settings', needUser('owner'), (req, res) => {
   const b = req.body || {};
   if (b.gemini_key != null) creds.set('gemini_key', String(b.gemini_key).trim());
+  if (b.deepseek_key != null) creds.set('deepseek_key', String(b.deepseek_key).trim());
   if (b.green_id != null) creds.set('green_id', String(b.green_id).trim());
   if (b.green_token != null) creds.set('green_token', String(b.green_token).trim());
   res.json({ settings: creds.all(), features: { voice: media.configured(), green: mailer.green().ready } });

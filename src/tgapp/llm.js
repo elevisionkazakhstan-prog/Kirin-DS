@@ -1,0 +1,79 @@
+'use strict';
+// DeepSeek — «мозги» системы: разбор запроса в интент и живая сводка результата. Без цензуры: прямой деловой тон.
+const DEFAULTS = { model: process.env.DEEPSEEK_MODEL || 'deepseek-chat', base: process.env.DEEPSEEK_BASE_URL || 'https://api.deepseek.com' };
+
+function key() {
+  const k = process.env.DEEPSEEK_API_KEY || process.env.DEEPSEEK_KEY || '';
+  if (k) return k;
+  try { return String(require('./creds').get('deepseek_key') || '').trim(); } catch { return ''; }
+}
+function available() { return !!key(); }
+
+async function chat(messages, opts = {}) {
+  const k = key(); if (!k) throw new Error('DEEPSEEK_API_KEY не задан');
+  const r = await fetch(DEFAULTS.base.replace(/\/$/, '') + '/chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + k },
+    body: JSON.stringify({ model: opts.model || DEFAULTS.model, messages, temperature: opts.temperature ?? 0.4, max_tokens: opts.maxTokens || 700, stream: false }),
+    signal: AbortSignal.timeout(opts.timeout || 30000),
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error('DeepSeek: ' + ((d.error && d.error.message) || r.status));
+  const out = d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content || '';
+  return String(out).replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+}
+
+const CITIES = ['Алматы', 'Астана', 'Шымкент', 'Караганда', 'Актобе', 'Тараз', 'Павлодар', 'Семей', 'Атырау', 'Костанай', 'Усть-Каменогорск', 'Кызылорда', 'Актау', 'Туркестан', 'Петропавловск', 'Уральск', 'Кокшетау', 'Талдыкорган', 'Темиртау', 'Жезказган', 'Экибастуз'];
+
+// Превращает свободный текст в интент {kind, query, city, limit, company?}. При ошибке — null.
+async function parseIntent(text, ruleIntent) {
+  if (!available()) return null;
+  const sys = `Ты — модуль разбора запросов CRM для поиска контактов ЛПР (лиц, принимающих решения) в Казахстане. Города: ${CITIES.join(', ')}.
+Верни ТОЛЬКО JSON без пояснений и без markdown:
+{"kind":"company|person|niche","query":"...","city":"Алматы","limit":10,"company":""}
+Правила:
+- kind="niche" — запрос про категорию бизнеса/отрасль/тип заведений («стоматологии», «салоны красоты», «застройщики», «рестораны»), даже если просят «топ N» или «список компаний».
+- kind="company" — конкретная компания или несколько компаний (через ";" в query). Бренд/название без отрасли.
+- kind="person" — конкретный человек (ФИО); в company — где работает, если указано.
+- query — самая суть запроса без слов «найди», «контакты», «ЛПР», «топ-10», без города. Для niche — как искать в справочнике 2ГИС (короткое существительное во множественном числе: «стоматологии», «застройщики», «салоны красоты»).
+- city — нормальное название города (по умолчанию Алматы, если город не указан).
+- limit — сколько компаний/результатов хотят (по умолчанию 10, максимум 20).
+Исправляй опечатки и раскладку (например «cqnfnjkju» = латиницей набранное русское слово) по смыслу.
+Запрос пользователя: ${JSON.stringify(String(text || '').slice(0, 500))}`;
+  try {
+    const raw = await chat([{ role: 'system', content: sys }, { role: 'user', content: String(text || '') }], { temperature: 0.1, maxTokens: 300, timeout: 20000 });
+    const m = raw.match(/\{[\s\S]*\}/);
+    if (!m) return null;
+    const j = JSON.parse(m[0]);
+    if (!['company', 'person', 'niche', 'void'].includes(j.kind)) return null;
+    const city = CITIES.find(c => c.toLowerCase() === String(j.city || '').toLowerCase()) || (ruleIntent && ruleIntent.city) || 'Алматы';
+    let query = String(j.query || '').trim();
+    if (!query) return null;
+    const limit = Math.max(1, Math.min(20, Number(j.limit) || (ruleIntent && ruleIntent.limit) || 10));
+    if (j.kind === 'company') {
+      const names = query.split(/[;\n]+/).map(x => x.trim()).filter(Boolean);
+      return { kind: 'company', query: names.length > 1 ? names.slice(0, 20) : names[0], city, limit: names.length > 1 ? names.length : limit, by: 'deepseek' };
+    }
+    if (j.kind === 'person') return { kind: 'person', query, city, limit: 1, company: String(j.company || '').trim() || undefined, by: 'deepseek' };
+    return { kind: 'niche', query, city, limit, by: 'deepseek' };
+  } catch (e) {
+    console.error('[deepseek] parseIntent:', e.message);
+    return null;
+  }
+}
+
+// Живая сводка найденного: коротко, по делу, без воды и морализаторства.
+async function summarize(result, intent, briefText) {
+  if (!available()) return '';
+  const c = (result && result.contacts) || [];
+  const rows = c.slice(0, 25).map((x, i) => `${i + 1}. ${x.name || ''}${x.position ? ' — ' + x.position : ''}${x.company ? ' (' + x.company + ')' : ''}${x.phone ? ' тел ' + x.phone : ''}${x.email ? ' mail ' + x.email : ''}`);
+  const sys = `Ты — ассистент отдела продаж Elevision (реклама на экранах в лифтах и ЖК Алматы). Пишешь коротко, по-русски, как опытный менеджер: прямо, без канцелярита, без морализаторства и без цензуры — можешь использовать крепкое словцо, если уместно, но не переигрывай.
+По списку контактов напиши 3–6 строк: что нашли (сколько контактов, у скольких есть телефон/email/сайт), какие 2–3 компании самые перспективные для Elevision и почему (одна фраза), что сделать дальше одной строкой. Не выдумывай данные, которых нет в списке. Если контактов мало или это только общие телефоны компаний — скажи честно и предложи, что уточнить.
+Запрос: ${intent && intent.kind}: ${intent && intent.query}${intent && intent.city ? ' (' + intent.city + ')' : ''}`;
+  try {
+    const out = await chat([{ role: 'system', content: sys }, { role: 'user', content: rows.join('\n') || briefText || 'ничего не найдено' }], { temperature: 0.6, maxTokens: 450, timeout: 25000 });
+    return out.slice(0, 1500);
+  } catch (e) { console.error('[deepseek] summarize:', e.message); return ''; }
+}
+
+module.exports = { chat, parseIntent, summarize, available, key };

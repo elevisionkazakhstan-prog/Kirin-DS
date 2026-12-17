@@ -5,11 +5,21 @@ const intentLib = require('./intent');
 const searchLib = require('./search');
 const exporters = require('./export');
 
-function parseIntent(text) {
+// Разбор запроса: сначала DeepSeek (понимает свободную речь, опечатки, раскладку), при сбое — правила.
+async function parseIntent(text) {
   const t = String(text || '').trim();
   // ссылка на отчёт Void — не поиск, а прикрепление
   if (/void\.ltd|report\.void/i.test(t)) return { kind: 'void', query: t };
-  return intentLib.parse(t);
+  let rule = null;
+  try { rule = intentLib.parse(t); } catch { /* */ }
+  try {
+    const llm = require('./llm');
+    if (llm.available()) {
+      const smart = await llm.parseIntent(t, rule);
+      if (smart) return smart;
+    }
+  } catch (e) { console.error('[intent] deepseek:', e.message); }
+  return rule || intentLib.parse(t);
 }
 
 function paramsOf(intent) {
@@ -43,7 +53,7 @@ async function runSearch(searchId, intentRule) {
   const s = store.getSearch(searchId);
   if (!s) return null;
   try {
-    const intent = intentRule || parseIntent(s.query);
+    const intent = intentRule || await parseIntent(s.query);
     let result;
     if (s.kind === 'void') result = await voidFromLink(s.query);
     else {
