@@ -10,7 +10,7 @@ const ROOT = path.resolve(__dirname, '..');
 const GH_ORG = process.env.GH_ORG || 'elevisionkazakhstan-prog';
 const REPO = process.env.REPO_NAME || 'elevision-lpr';
 const SERVICE_NAME = process.env.SERVICE_NAME || 'elevision-lpr';
-const BOT_USERNAME = process.env.BOT_USERNAME || '';
+const BOT_USERNAME = process.env.BOT_USERNAME || process.env.TG_BOT_USERNAME || 'ElevisionLPRbot';
 const OWNER_TG_ID = process.env.OWNER_TG_ID || '399824123';
 
 const need = ['GH_TOKEN', 'RENDER_API_KEY', 'TG_BOT_TOKEN'];
