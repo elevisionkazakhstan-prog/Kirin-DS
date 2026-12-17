@@ -1,0 +1,67 @@
+'use strict';
+// Разбор запроса человека в понятный поиску интент: компания | человек | ниша.
+const CITIES = ['алматы', 'астана', 'нур-султан', 'шымкент', 'караганда', 'актобе', 'тараз', 'павлодар', 'семей', 'атырау', 'костанай', 'усть-каменогорск', 'кызылорда', 'актау', 'тараз', 'туркестан', 'петропавловск', 'уральск'];
+const NICHE_RE = /(стоматолог|зубн|клиник|медиц|больниц|поликлиник|диагност|лаборатор|ресторан|кафе|кофейн|пекарн|пиццер|суши|бар\b|отели|гостиниц|хостел|салон|красот|парикмахер|барбер|маникюр|ногтев|косметолог|спа\b|фитнес|спортзал|тренажер|йог|бассейн|автосервис|автомойк|шиномонтаж|автомастерск|аптек|банк\b|мфо|микрофинанс|юрид|адвокат|нотариус|недвижим|риелтор|застройщик|строительн|мебель|флорист|цветочн|детск\w* сад|садик|школ|курсы|обучени|магазин|супермаркет|минимаркет|одежд|бутик|электроник|типограф|полиграф|производств|оптов|дистрибьют|логист|страхов|турист|агентств)/i;
+const NUM_RE = /(?:топ[-\s]?|первые\s+|лучших\s+|список\s+(?:из\s+)?)?(\d{1,2})\s*(?:компани|контакт|лпр|мест|шт|штук)/i;
+const PERSON_RE = /^[А-ЯЁA-Z][а-яёa-z\-]+(?:\s+[А-ЯЁA-Z][а-яёa-z\-]+){1,2}$/;
+const ROLE_HINT = /(директор|руководител|менеджер|маркетолог|владелец|основател|контакт\w*|лпр|найди|найти|узнай|собери|покажи)/i;
+
+function detectCity(text, fallback = 'Алматы') {
+  const m = String(text || '').toLowerCase().match(new RegExp('(' + CITIES.join('|') + ')', 'i'));
+  if (!m) return fallback;
+  const city = m[1];
+  if (city === 'нур-султан') return 'Астана';
+  return city.charAt(0).toUpperCase() + city.slice(1);
+}
+
+function cleanQuery(text) {
+  return String(text || '')
+    .replace(/^(найди|найти|узнай|собери|покажи|мне|нужн[аыо]?|пожалуйста|контакты|лпр\w*|руководител\w*|директор\w*|топ[-\s]?\d+)\s+/gi, '')
+    .replace(/^(?:топ[-\s]?\d+)\s*(?:компаний|контактов|лпр\w*)?\s*(?:в\s+)?/i, '')
+    .replace(/\s+(?:в|по|города?)\s+(алматы|астане|нур-султане|шымкенте|караганде|актобе|таразе|павлодаре|семее|атырау|костанае|усть-каменогорске)\b/gi, '')
+    .trim();
+}
+
+// kind: auto|company|person|niche; text — пользовательский ввод
+function parse(text, kind = 'auto', opts = {}) {
+  const raw = String(text || '').trim();
+  if (!raw) throw new Error('Напишите компанию, ФИО или нишу');
+  const low = raw.toLowerCase();
+  const city = detectCity(raw, opts.city || 'Алматы');
+  let n = opts.limit ? Number(opts.limit) : 0;
+  const nm = raw.match(NUM_RE); if (!n && nm) n = Number(nm[1]);
+  const explicitTop = /топ[-\s]?\d|список|компани/i.test(raw);
+
+  if (kind === 'person') {
+    return { kind: 'person', query: cleanQuery(raw).replace(ROLE_HINT, '').trim() || raw, city, limit: 1 };
+  }
+  if (kind === 'company') {
+    // можно перечислить несколько компаний: через запятую, перевод строки или «;»
+    const names = raw.split(/[\n;,]+/).map(cleanQuery).filter(Boolean);
+    return { kind: 'company', query: names.length > 1 ? names.slice(0, 20) : names[0] || raw, city, limit: names.length > 1 ? names.length : (n || 3) };
+  }
+  if (kind === 'niche') {
+    const q = cleanQuery(raw) || raw;
+    return { kind: 'niche', query: q, city, limit: Math.max(1, Math.min(20, n || 10)) };
+  }
+  // auto
+  if (NICHE_RE.test(low) || explicitTop) {
+    const q = cleanQuery(raw) || raw;
+    return { kind: 'niche', query: q, city, limit: Math.max(1, Math.min(20, n || 10)) };
+  }
+  // ФИО: 2–3 слова с заглавных, без кавычек и ООО/ТОО
+  const probe = raw.replace(ROLE_HINT, '').trim().replace(/[.?!]+$/, '');
+  if (PERSON_RE.test(probe) && !/(тоо|ао|ип|компания|group|center|центр|банк|school|school|clinic|клиника|market|studio|строй|моторс|kz)/i.test(probe)) {
+    return { kind: 'person', query: probe, city, limit: 1 };
+  }
+  const names = raw.split(/[\n;,]+/).map(cleanQuery).filter(Boolean);
+  return { kind: 'company', query: names.length > 1 ? names.slice(0, 20) : names[0] || raw, city, limit: names.length > 1 ? names.length : (n || 3) };
+}
+
+function describe(intent) {
+  const names = { company: 'Компания', person: 'Человек', niche: 'Ниша' }[intent.kind] || intent.kind;
+  const q = Array.isArray(intent.query) ? `${intent.query.length} компаний` : intent.query;
+  return `${names}: ${q} · ${intent.city}${intent.kind === 'niche' ? ` · топ-${intent.limit}` : ''}`;
+}
+
+module.exports = { parse, describe, detectCity, cleanQuery, CITIES };

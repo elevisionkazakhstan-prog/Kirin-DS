@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: elevision-lpr
+    runtime: node
+    plan: starter
+    buildCommand: npm ci --omit=dev
+    startCommand: node src/tgapp/index.js
+    envVars:
+      - key: NODE_VERSION
+        value: 20.11.1
+      - key: DATA_DIR
+        value: /data
+      - key: BOT_TOKEN
+        sync: false
+      - key: OWNER_TG_ID
+        sync: false
+      - key: BOT_USERNAME
+        sync: false
+      - key: WEBAPP_URL
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+    disk:
+      name: data
+      mountPath: /data
+      sizeGB: 1

@@ -1,0 +1,20 @@
+Title: Yandex
+
+URL Source: https://yandex.ru/search/?text=site:linkedin.com/in+%22BI+Group%22+%D0%BC%D0%B0%D1%80%D0%BA%D0%B5%D1%82%D0%B8%D0%BD%D0%B3
+
+Final URL: https://yandex.ru/showcaptcha?cc=1&form-fb-hint=2.1.17c474f43cd333c3736cc8d65c1cd96f057f3406ee6f912dec6a56b332791adfbdf5bf7d6f9c5a6830eeff142c01ca3cb87e4c8b72bb4231a01e4d1c&mt=1B73A936FCE7297FB10A2ED57E026813A7DDF72929AE5581FF773849F30EDD3E37659AF8922B404397837DD540A190C718B5355520CADBBD9A851FBEE0FE39EC337A05CAF6791D207A926223CBE971DEEBE49767DB42468CBD13034C732A21BCC3266CA4FAF99FB3886CD4A7FCC81602272F07251C6BC5104683DD8D2C23500E973F31F1016311A583788F62115F9A7A91F094AA7F1A794AAC00B4238863C955BB49&retpath=aHR0cHM6Ly95YW5kZXgucnUvc2VhcmNoP3RleHQ9c2l0ZTpsaW5rZWRpbi5jb20vaW4rJTIyQkkrR3JvdXAlMjIrJUQwJUJDJUQwJUIwJUQxJTgwJUQwJUJBJUQwJUI1JUQxJTgyJUQwJUI4JUQwJUJEJUQwJUIz_963bdededb8093f988d56f564cd7d9d9&t=2%252F1797439257%252F820c2ef3e734c493ce1a253d4803da4a&u=9943642235499234138&s=ecb982f5b46169bdef3a04f0b987fced
+
+Warning: This page maybe requiring CAPTCHA, please make sure you are authorized to access this page.
+
+Markdown Content:
+Yandex uses technical cookies to ensure the site/app functions properly. However, we would also like to use optional marketing, analytics, and other types of cookies. These cookies help Yandex improve services, your experience, and ad relevancy. For more information about cookies, please read our [Cookie Policy](https://yandex.com/legal/cookies_policy_eng/)
+
+These cookies are necessary for crucial web browsing functions, such as authorization or navigation. They are essential to the service's functionality, so they are used by default.
+
+These cookies improve the quality of Yandex services. They remember preference settings, anonymously analyze website traffic, and help displaying relevant ads.
+
+These cookies are non-essential. They help to improve the experience of working on Yandex services and websites. They help to restore web page sessions, remember preferred regions, save personal preferences, and more.
+
+Allow selected cookies
+
+Allow essential cookies

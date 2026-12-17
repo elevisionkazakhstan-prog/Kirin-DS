@@ -1,0 +1,13 @@
+HTTP/2 303 
+date: Wed, 16 Dec 2026 16:40:26 GMT
+content-type: text/html; charset=utf-8
+content-length: 1165
+location: https://www.startpage.com/sp/captcha-block?bc=KZ&bi=JSC+Alma+Telecommunications&be=422b09da0a3db5e216b86db7c0c98e1c&bds_t=1797439226T29338fd327e62fbf2524735140aa398b69a8fe5dfb496ad8b200c5d962a481b7&bds_s=951e0072a750499f877119fc4f706922&language=english&lui=english&t=device&query=site%3Alinkedin.com%2Fin+%22BI+Group%22&cat=web&sc=2MMOuFQUrM67UMT7s1THnN7tdTm8klhsgkppiQb3IPfTMTmhSVo1ytlcX8qdV8Dkm94MmOi3gyfrygozDZJTBq5PlXRClmYT7Wod&cmd=gen_page
+server: nginx
+content-security-policy: default-src 'self' *.startpage.com; script-src 'self' *.startpage.com 'unsafe-inline' 'unsafe-eval'; style-src 'self' *.startpage.com 'unsafe-inline'; font-src 'self' *.startpage.com data:; img-src 'self' blob: data: *.startpage.com; frame-src 'self' *.startpage.com; frame-ancestors 'self'; connect-src 'self' *.startpage.com; worker-src blob: *.startpage.com; base-uri 'self' *.startpage.com; report-uri https://www.startpage.com/do/cspvr
+referrer-policy: origin
+strict-transport-security: max-age=63072000; includeSubDomains; preload
+x-frame-options: SAMEORIGIN
+x-content-type-options: nosniff
+x-xss-protection: 1; mode=block
+

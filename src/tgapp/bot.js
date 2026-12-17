@@ -1,0 +1,196 @@
+'use strict';
+// Telegram-бот: принимает текст, голос и фото, ищет контакты, отвечает и открывает приложение.
+const store = require('./store');
+const runs = require('./runs');
+const media = require('./media');
+
+const API = (token, method) => `https://api.telegram.org/bot${token}/${method}`;
+
+async function tg(method, body, timeout = 30000) {
+  const token = process.env.BOT_TOKEN || process.env.TELEGRAM_BOT_TOKEN || '';
+  if (!token) throw new Error('BOT_TOKEN не задан');
+  const res = await fetch(API(token, method), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}), signal: AbortSignal.timeout(timeout) });
+  const data = await res.json().catch(() => ({}));
+  if (!data.ok) throw new Error(`Telegram ${method}: ${data.description || res.status}`);
+  return data.result;
+}
+async function send(chatId, text, extra = {}) {
+  return tg('sendMessage', { chat_id: chatId, text: String(text || '').slice(0, 4096), parse_mode: undefined, link_preview_options: { is_disabled: true }, ...extra });
+}
+async function sendTyping(chatId) { tg('sendChatAction', { chat_id: chatId, action: 'typing' }).catch(() => {}); }
+
+function app() { const u = process.env.WEBAPP_URL || process.env.APP_URL || ''; return /^https:\/\//i.test(u) ? u : ''; }
+function openButton(text = '📱 Открыть приложение') { const u = app(); return u ? [[{ text, web_app: { url: u } }]] : undefined; }
+
+function who(from) { return store.user(from.id, { username: from.username, first_name: from.first_name, last_name: from.last_name }); }
+
+async function download(fileId) {
+  const token = process.env.BOT_TOKEN || process.env.TELEGRAM_BOT_TOKEN || '';
+  const f = await tg('getFile', { file_id: fileId });
+  const res = await fetch(`https://api.telegram.org/file/bot${token}/${f.file_path}`, { signal: AbortSignal.timeout(45000) });
+  if (!res.ok) throw new Error('Не скачался файл из Telegram');
+  return Buffer.from(await res.arrayBuffer());
+}
+
+async function askSearch(chatId, userId, sessionId, text) {
+  const intent = runs.parseIntent(text);
+  const { sessionId: sid, searchId, reply } = runs.create(userId, sessionId, text, intent);
+  if (!searchId) { await send(chatId, reply, { reply_markup: { inline_keyboard: openButton() || [] } }); return sid; }
+  store.addMessage(sid, userId, 'assistant', 'Запустил поиск…', { search_id: searchId });
+  await sendTyping(chatId);
+  const result = await runs.runSearch(searchId, intent);
+  const s = store.getSearch(searchId);
+  if (!result) {
+    const err = (s && s.error) || 'Поиск не удался';
+    store.addMessage(sid, userId, 'assistant', 'Не получилось: ' + err, { search_id: searchId });
+    await send(chatId, 'Не получилось: ' + err + '\nПопробуйте сформулировать иначе.', { reply_markup: { inline_keyboard: openButton('📱 Открыть приложение') || [] } });
+    return sid;
+  }
+  const brief = runs.brief(result, 8);
+  const phones = runs.withPhones(result), emails = runs.withEmails(result);
+  const tail = `\n\nВсего контактов: ${(result.contacts || []).length}, с телефоном: ${phones}, с email: ${emails}.\nПолный список, скачивание в Excel/TXT и рассылка — в приложении.`;
+  const out = brief + tail;
+  store.addMessage(sid, userId, 'assistant', out, { search_id: searchId });
+  await send(chatId, out, { reply_markup: { inline_keyboard: openButton() || [] } });
+  return sid;
+}
+
+async function handleUpdate(u) {
+  const msg = u.message || u.edited_message;
+  if (!msg || !msg.from) return;
+  const chatId = msg.chat.id;
+  const from = msg.from;
+  const urow = who(from);
+  const text = (msg.text || msg.caption || '').trim();
+  const name = [from.first_name, from.last_name].filter(Boolean).join(' ') || (from.username ? '@' + from.username : String(from.id));
+  const isOwner = urow.role === 'owner';
+  const sessionRow = () => {
+    const list = store.sessions(from.id);
+    return list[0] ? list[0].id : store.session(from.id).id;
+  };
+
+  // /start <payload>: приглашение или открытие приложения
+  if (text.startsWith('/start')) {
+    const payload = text.split(/\s+/)[1] || '';
+    let note = '';
+    if (/^inv_/.test(payload)) {
+      const ok = store.useInvite(payload.replace(/^inv_/, ''), from.id);
+      if (ok) { store.setStatus(from.id, 'active'); note = 'Код принят — доступ открыт.\n'; }
+      else note = 'Код уже использован. Попросите новое приглашение.\n';
+    }
+    if (urow.status === 'pending') note += 'Доступ ещё не открыт. Введите код из приглашения.\n';
+    await send(chatId, `${note}Здравствуйте, ${from.first_name || 'добрый день'}! 👋\n\nЯ помогу найти контакты ЛПР компаний: напишите название компании, человека или нишу (например «стоматологии Алматы»). Можно записать голосовое или прислать фото/скриншот.\n\n${isOwner ? 'Пригласить сотрудников: команда /invite\n' : ''}Полный интерфейс — в приложении.`, {
+      reply_markup: { inline_keyboard: openButton() || [] },
+    });
+    await tg('setChatMenuButton', { chat_id: chatId, menu_button: app() ? { type: 'web_app', text: 'Контакты', web_app: { url: app() } } : { type: 'commands', commands: [{ command: 'start', description: 'Начать' }] } }).catch(() => {});
+    return;
+  }
+  if (text === '/help') {
+    await send(chatId, 'Напишите компанию («BI Group»), человека («Иван Петров, Kaspi») или нишу («стоматологии Алматы»). Пришлите голосовое или фото — распознаю. Ссылку на отчёт @Voidtebot пришлите прямо в чат — прикреплю телефоны.\n' + (isOwner ? '\n/invite — ссылка для сотрудника\n/people — пользователи\n/app — открыть приложение' : ''), { reply_markup: { inline_keyboard: openButton() || [] } });
+    return;
+  }
+  if (text === '/app') { const a = app(); await send(chatId, a ? 'Приложение: ' + a : 'Приложение не настроено: нет WEBAPP_URL'); return; }
+  if (text === '/invite' && isOwner) {
+    const code = store.invite(from.id, '');
+    const botUser = process.env.BOT_USERNAME || '';
+    const link = botUser ? `https://t.me/${botUser}?start=inv_${code}` : `Код приглашения: ${code}`;
+    const appLink = app();
+    await send(chatId, `Приглашение для сотрудника (одноразовое, 7 дней):\n${link}\n\nОн запускает бота, жмёт Start — доступ откроется сам.\nИли кнопка «Открыть приложение» (нужна подпись): ${appLink || '—'}`);
+    return;
+  }
+  if (text === '/people' && isOwner) {
+    const rows = store.listUsers().slice(0, 30).map(x => `${x.first_name || ''} ${x.last_name || ''} ${x.username ? '@' + x.username : ''} — ${x.role}/${x.status}`.trim());
+    await send(chatId, rows.length ? 'Пользователи:\n' + rows.join('\n') : 'Пока никого.');
+    return;
+  }
+  if (text === '/ready' && isOwner) { await send(chatId, 'Готово.'); return; }
+
+  // доступ
+  if (urow.status === 'pending') {
+    const codeRaw = text.replace(/^\/start\s+/, '').replace(/^inv_/, '').trim();
+    if (codeRaw && store.useInvite(codeRaw, from.id)) {
+      store.setStatus(from.id, 'active');
+      await send(chatId, 'Код принят, доступ открыт. Напишите компанию, человека или нишу.');
+      return;
+    }
+    if (!text.startsWith('/start')) await send(chatId, 'Доступ ещё не открыт. Пришлите код приглашения (например «a1b2c3d4e5f6»), который вам дал руководитель.');
+    return;
+  }
+  if (urow.status !== 'active') { await send(chatId, 'Доступ закрыт. Напишите руководителю.'); return; }
+
+  try {
+    // голосовое
+    if (msg.voice || msg.audio) {
+      await sendTyping(chatId);
+      if (!media.configured()) { await send(chatId, 'Голосовые недоступны: в приложении не задан ключ Gemini (Настройки → Распознавание).'); return; }
+      const buf = await download(msg.voice ? msg.voice.file_id : msg.audio.file_id);
+      const mime = (msg.voice || msg.audio).mime_type || 'audio/ogg';
+      const recognized = await media.transcribe(buf, mime);
+      await send(chatId, `🎙 «${recognized.slice(0, 300)}»`);
+      await askSearch(chatId, from.id, sessionRow(), recognized);
+      return;
+    }
+    // фото/скриншот
+    if (msg.photo && msg.photo.length) {
+      await sendTyping(chatId);
+      if (!media.configured()) { await send(chatId, 'Фото недоступны: в приложении не задан ключ Gemini (Настройки → Распознавание).'); return; }
+      const best = msg.photo[msg.photo.length - 1];
+      const buf = await download(best.file_id);
+      const recognized = await media.fromImage(buf, 'image/jpeg');
+      await send(chatId, `📷 «${recognized.slice(0, 300)}»`);
+      const lines = recognized.split(/\n+/).map(x => x.trim()).filter(Boolean);
+      if (lines.length > 1 && /компан|фирм|список/i.test(text) === false) {
+        // несколько названий в одном фото — ищем пачкой до 10
+        await askSearch(chatId, from.id, sessionRow(), 'найди компании: ' + lines.slice(0, 10).join(', '));
+      } else await askSearch(chatId, from.id, sessionRow(), recognized);
+      return;
+    }
+    if (msg.document && /^image\//.test(msg.document.mime_type || '')) {
+      await sendTyping(chatId);
+      if (!media.configured()) { await send(chatId, 'Фото недоступны: в приложении не задан ключ Gemini.'); return; }
+      const buf = await download(msg.document.file_id);
+      const recognized = await media.fromImage(buf, msg.document.mime_type);
+      await send(chatId, `📷 «${recognized.slice(0, 300)}»`);
+      await askSearch(chatId, from.id, sessionRow(), recognized);
+      return;
+    }
+    if (!text) { await send(chatId, 'Пришлите текст, голосовое или фото.'); return; }
+    // код приглашения текстом
+    if (/^[A-Za-z0-9_-]{10,16}$/.test(text) && !/^https?:/.test(text)) {
+      if (store.useInvite(text, from.id)) { await send(chatId, 'Код принят.'); return; }
+    }
+    await sendTyping(chatId);
+    await askSearch(chatId, from.id, sessionRow(), text);
+  } catch (e) {
+    await send(chatId, 'Ошибка: ' + (e.message || e)).catch(() => {});
+  }
+}
+
+let stopped = false;
+async function startPolling() {
+  const token = process.env.BOT_TOKEN || process.env.TELEGRAM_BOT_TOKEN || '';
+  if (!token) { console.log('[bot] BOT_TOKEN не задан — бот не запущен, работает только приложение'); return; }
+  let offset = 0;
+  try { await tg('deleteWebhook', { drop_pending_updates: false }); } catch { /* не критично */ }
+  (async () => {
+    while (!stopped) {
+      try {
+        const res = await fetch(API(token, 'getUpdates') + `?timeout=25&offset=${offset}`, { signal: AbortSignal.timeout(45000) });
+        const data = await res.json().catch(() => ({}));
+        if (data.ok && Array.isArray(data.result)) {
+          for (const u of data.result) {
+            offset = u.update_id + 1;
+            handleUpdate(u).catch(e => console.error('[bot]', e.message));
+          }
+        } else if (!data.ok && /409|terminated|webhook/i.test(String(data.description || ''))) {
+          await new Promise(r => setTimeout(r, 2000));
+        } else await new Promise(r => setTimeout(r, 1000));
+      } catch (e) { await new Promise(r => setTimeout(r, 1500)); }
+    }
+  })();
+  console.log('[bot] polling started');
+}
+function stop() { stopped = true; }
+
+function start() { if (process.env.TG_BOT_POLL === 'off') return; return startPolling(); }
+module.exports = { start, startPolling, stop, tg, send, handleUpdate, askSearch };

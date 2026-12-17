@@ -1,0 +1,85 @@
+{
+  "cities": {
+    "Алматы": {
+      "lat": 43.2383,
+      "lon": 76.9286,
+      "radius_m": 20000,
+      "hh_area": 160
+    },
+    "Астана": {
+      "lat": 51.1282,
+      "lon": 71.4304,
+      "radius_m": 20000,
+      "hh_area": 159
+    }
+  },
+  "defaults": {
+    "city": "Алматы",
+    "limit": 30,
+    "providers": [
+      "2gis",
+      "google",
+      "osm"
+    ],
+    "min_grade_for_whatsapp": "B",
+    "site_pages": 3,
+    "request_delay_s": 1.0,
+    "user_agent": "ElevisionSalesSystem/1.0 (+https://elevisionmedia.kz)"
+  },
+  "exclude": {
+    "clients": [
+      "Lexus",
+      "BMW",
+      "Audi",
+      "Porsche",
+      "Genesis",
+      "Infiniti",
+      "Halyk",
+      "Eurasian Bank",
+      "Bank RBK",
+      "Kärcher",
+      "Karcher",
+      "Freedom Ticketon",
+      "Sulpak",
+      "Haier"
+    ],
+    "partners": [
+      "Central Avenue",
+      "4YOU",
+      "Koktobe City",
+      "Kusto",
+      "Комфорт Сити",
+      "Legenda",
+      "Verum",
+      "Seifullin Plaza"
+    ]
+  },
+  "scoring": {
+    "segment_priority": {
+      "1": 25,
+      "2": 15,
+      "3": 8
+    },
+    "budget_level": {
+      "очень высокий": 25,
+      "высокий": 20,
+      "средний": 12,
+      "низкий": 5,
+      "нет данных": 6
+    },
+    "premium": 10,
+    "ad_activity_per_signal": 4,
+    "ad_activity_max": 16,
+    "contact": {
+      "мобильный ЛПР": 24,
+      "именной ЛПР и контакт отдела": 20,
+      "именной ЛПР без телефона": 14,
+      "контакт отдела маркетинга/PR": 12,
+      "мобильный компании": 12,
+      "только стационарный": 5,
+      "нет телефона": 0
+    },
+    "grade_a": 65,
+    "grade_b": 40
+  }
+}

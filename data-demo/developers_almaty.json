@@ -1,0 +1,1492 @@
+{
+ "companies": [
+  {
+   "name": "BI Group",
+   "website": "https://bi.group",
+   "address": "пр. Сейфуллина, 483 (ТРК MEGA Park), отдел продаж; Ташкентский тракт, 541/2а",
+   "units": 5,
+   "premium": true,
+   "phones": [
+    {
+     "number": "+7 701 736 0360",
+     "label": "WhatsApp отдела продаж",
+     "source": "https://2gis.kz/almaty/firm/70000001079711754"
+    },
+    {
+     "number": "360",
+     "label": "короткий номер, онлайн-отдел продаж (сайт bi.group)"
+    }
+   ],
+   "emails": [
+    "infosales@bi.group"
+   ],
+   "whatsapp": [
+    "https://wa.me/77017360360"
+   ],
+   "instagram": "bi.group.almaty",
+   "ad_signals": [
+    {
+     "signal": "1st by BI и Tamga Residence в топ-10 самых дорогих ЖК Алматы (Forbes, дек 2024)",
+     "source": "https://forbes.kz/articles/top-10-samyh-dorogih-zhk-almaty-8164b6",
+     "kind": "press"
+    },
+    {
+     "signal": "Активны Instagram, TikTok, YouTube, Telegram",
+     "source": "https://bi.group/en/jobs",
+     "kind": "press"
+    },
+    {
+     "signal": "Старт продаж Arena City Sport H в Алматы (235 квартир, разрешение от 31.08.2026)",
+     "source": "https://salemdom.kz/novosti/starty-prodazh-almaty-sentyabr-2026",
+     "kind": "new project launch"
+    },
+    {
+     "signal": "Форум для клиентов в Алматы, ноябрь 2026; объявлен формат BI Urban на 2027 год (квартиры с отделкой и мебелью)",
+     "source": "https://kz.kursiv.media/2026-11-24/cntr-forum-klientov-bi-group-otkrytyj-razgovor-o-kachestve-zhilya-i-servise/",
+     "kind": "event / upcoming product"
+    },
+    {
+     "signal": "Building a 14-block headquarters complex in Almaty",
+     "source": "https://digitalbusiness.kz/2026-09-22/shtab-kvartira-stanovitsya-hr-instrumentom-zachem-bigroup-stroit-valmati-kompleks-iz14blokov/",
+     "kind": "project"
+    }
+   ],
+   "named_people": [
+    {
+     "name": "Айдын Рахимбаев",
+     "position": "Основатель, владелец; председатель совета директоров (digitalbusiness.kz, 05.2026, называет его также генеральным директором холдинга)",
+     "role": "owner",
+     "source": "https://digitalbusiness.kz/2026-02-10/bi-group-planiruet-rasshiryat-biznes-lokalno-i-za-rubezhom-rahimbaev-podelilsya-bolshimi-planami/",
+     "source_date": "2026-02",
+     "still_current": "likely",
+     "phone": "",
+     "email": "",
+     "linkedin": "",
+     "telegram": "",
+     "instagram": ""
+    },
+    {
+     "name": "Расул Мустафин",
+     "position": "Генеральный директор BI Development (BI Development Ltd., управляющая компания девелопмента)",
+     "role": "ceo",
+     "source": "https://www.zakon.kz/sobytiia/6538928-BI-Group-vstretilsya-s-zhitelyami-svoikh-zhk-v-almaty.html",
+     "source_date": "2026-11",
+     "still_current": "likely",
+     "phone": "",
+     "email": "",
+     "linkedin": "",
+     "telegram": "",
+     "instagram": ""
+    },
+    {
+     "name": "Диас Адильханов",
+     "position": "Директор BI Development South (южный дивизион, Алматы)",
+     "role": "ceo",
+     "source": "https://bi.group/ru/special/development",
+     "source_date": "2026",
+     "still_current": "likely",
+     "phone": "",
+     "email": "",
+     "linkedin": "",
+     "telegram": "",
+     "instagram": ""
+    },
+    {
+     "name": "Мерей Нуриденұлы (Нуриденулы)",
+     "position": "Директор по маркетингу и коммуникациям BI Service (управляющая компания домов BI Group)",
+     "role": "marketing",
+     "source": "https://kz.kursiv.media/2026-11-24/cntr-forum-klientov-bi-group-otkrytyj-razgovor-o-kachestve-zhilya-i-servise/",
+     "source_date": "2026-11",
+     "still_current": "likely",
+     "phone": "",
+     "email": "",
+     "linkedin": "",
+     "telegram": "",
+     "instagram": ""
+    },
+    {
+     "name": "Анастасия Ким",
+     "position": "Директор по финансам и экономике BI Development Ltd. (по финотчётности)",
+     "role": "finance",
+     "source": "https://kz.kursiv.media/?p=7037602",
+     "source_date": "2026-08",
+     "still_current": "likely",
+     "phone": "",
+     "email": "",
+     "linkedin": "",
+     "telegram": "",
+     "instagram": ""
+    },
+    {
+     "name": "Ерсын Салимбаев",
+     "position": "Директор Департамента закупок",
+     "role": "procurement",
+     "source": "https://bi.group/ru/news/BIGroupzapustill",
+     "source_date": "2018-07",
+     "still_current": "unclear",
+     "phone": "",
+     "email": "",
+     "linkedin": "",
+     "telegram": "",
+     "instagram": ""
+    },
+    {
+     "name": "Олегжан Бекетаев",
+     "position": "Chief Brand Director (директор по бренду)",
+     "source": "https://tribune.kz/olegzhan-beketaev-poluchil-novoe-naznachenie/",
+     "source_date": "2024-05 / 2025-03",
+     "still_current": "unclear"
+    }
+   ],
+   "notes": [
+    "Проекты в продаже (по прессе): 1st by BI, Tamga Residence, Biography, Dream City Eco, BION; точное число не подтверждено",
+    "Проверка 16.12.2026: Almaty head office: ул. Тимирязева, 26. Company site shows no named marketing director for the development/sales side; Нуриденұлы is marketing at BI Service (property management), adjacent to residents/lifts. No CMO for BI Development found. Procurement director source is from 2018 - verify. 2GIS phone numbers are hidden behind 'show phones'."
+   ],
+   "sources": [
+    "https://2gis.kz/almaty/firm/70000001112567850",
+    "https://forbes.kz/articles/top-10-samyh-dorogih-zhk-almaty-8164b6",
+    "https://digitalbusiness.kz/2026-05-21/komu-prinadlezhat-krupneyshie-stroykompanii-kazahstana-vladeltsi-bi-group-bazis-a-rams-i-drugih/amp/",
+    "https://digitalbusiness.kz/2026-02-10/bi-group-planiruet-rasshiryat-biznes-lokalno-i-za-rubezhom-rahimbaev-podelilsya-bolshimi-planami/",
+    "https://www.zakon.kz/sobytiia/6538928-BI-Group-vstretilsya-s-zhitelyami-svoikh-zhk-v-almaty.html",
+    "https://bi.group/ru/special/development",
+    "https://kz.kursiv.media/2026-11-24/cntr-forum-klientov-bi-group-otkrytyj-razgovor-o-kachestve-zhilya-i-servise/",
+    "https://kz.kursiv.media/?p=7037602",
+    "https://bi.group/ru/news/BIGroupzapustill"
+   ],
+   "dept_contacts": [
+    {
+     "dept": "sales",
+     "value": "infosales@bi.group; WhatsApp +7 701 736 0360 (точки продаж в Алматы по 2ГИС)",
+     "source": "https://2gis.kz/almaty/firm/70000001112567850"
+    }
+   ]
+  },
+  {
+   "name": "BAZIS-A",
+   "website": "https://bazis.kz",
+   "address": "пр. Аль-Фараби, 69Б, офис продаж",
+   "units": 3,
+   "premium": true,
+   "phones": [
+    {
+     "number": "+7 727 277 7777",
+     "label": "офис продаж",
+     "source": "https://2gis.kz/almaty/firm/70000001080850880"
+    },
+    {
+     "number": "+7 727 277 7727",
+     "label": ""
+    }
+   ],
+   "instagram": "bazis.kz",
+   "ad_signals": [
+    {
+     "signal": "Lumiere и Benelux в топ-10 самых дорогих ЖК Алматы (Forbes, дек 2024)",
+     "source": "https://forbes.kz/articles/top-10-samyh-dorogih-zhk-almaty-8164b6",
+     "kind": "press"
+    },
+    {
+     "signal": "Яндекс.Метрика и Google Tag Manager на сайте продаж",
+     "source": "https://sales.bazis.kz",
+     "kind": "ads_pixel"
+    },
+    {
+     "signal": "4 старта продаж в реестре Алматы в сентябре 2026: TAULAN (420 квартир) и NURLY DALA 2 (3 очереди, 450 квартир), больше всех застройщиков в том месяце",
+     "source": "https://salemdom.kz/novosti/starty-prodazh-almaty-sentyabr-2026",
+     "kind": "new project launch"
+    },
+    {
+     "signal": "Renovated Baum Grove as a gift to Almaty (CSR/brand activity)",
+     "source": "https://www.zakon.kz/sobytiia/6517882-BAZISA-obnovil-roshchu-bauma-v-podarok-almaty.html",
+     "kind": "brand/CSR"
+    }
+   ],
+   "named_people": [
+    {
+     "name": "Павел Белович",
+     "position": "Владелец корпорации BAZIS-A (единственный владелец через BAZIS-A Corp.); ранее председатель правления",
+     "role": "owner",
+     "source": "https://kapital.kz/business/154334/vladelec-korporacii-bazis-a-pavel-belovich-zaregistriroval-kompaniyu-v-mfca.html",
+     "source_date": "2026-10",
+     "still_current": "likely",
+     "phone": "",
+     "email": "",
+     "linkedin": "",
+     "telegram": "",
+     "instagram": ""
+    },
+    {
+     "name": "Александр Белович",
+     "position": "Основатель (1991), председатель совета директоров",
+     "role": "owner",
+     "source": "https://digitalbusiness.kz/2026-05-21/komu-prinadlezhat-krupneyshie-stroykompanii-kazahstana-vladeltsi-bi-group-bazis-a-rams-i-drugih/",
+     "source_date": "2026-05",
+     "still_current": "likely",
+     "phone": "",
+     "email": "",
+     "linkedin": "",
+     "telegram": "",
+     "instagram": ""
+    },
+    {
+     "name": "Юлия Тошматова",
+     "position": "Директор по рекламе, Корпорация «БАЗИС-А» (должность из профиля LinkedIn в поиске)",
+     "role": "marketing",
+     "source": "https://www.linkedin.com/in/%D1%8E%D0%BB%D0%B8%D1%8F-%D1%82%D0%BE%D1%88%D0%BC%D0%B0%D1%82%D0%BE%D0%B2%D0%B0-0b395a77/",
+     "source_date": "",
+     "still_current": "unclear",
+     "phone": "",
+     "email": "",
+     "linkedin": "https://www.linkedin.com/in/%D1%8E%D0%BB%D0%B8%D1%8F-%D1%82%D0%BE%D1%88%D0%BC%D0%B0%D1%82%D0%BE%D0%B2%D0%B0-0b395a77/",
+     "telegram": "",
+     "instagram": ""
+    }
+   ],
+   "notes": [
+    "Проекты в Алматы по прессе: Lumiere, Benelux, Metropole; всего у компании 20+ ЖК в Алматы и Астане",
+    "Проверка 16.12.2026: bazis.kz is a JS site; no contacts readable via fetch. Social: instagram.com/bazis.kz, facebook.com/bazis.kz (from 2GIS). No CEO, commercial, procurement or finance director found in public sources. Тошматова: LinkedIn title only, date unknown - verify before outreach."
+   ],
+   "sources": [
+    "https://sales.bazis.kz",
+    "https://forbes.kz/articles/top-10-samyh-dorogih-zhk-almaty-8164b6",
+    "https://digitalbusiness.kz/2026-05-21/komu-prinadlezhat-krupneyshie-stroykompanii-kazahstana-vladeltsi-bi-group-bazis-a-rams-i-drugih/amp/",
+    "https://kapital.kz/business/154334/vladelec-korporacii-bazis-a-pavel-belovich-zaregistriroval-kompaniyu-v-mfca.html",
+    "https://digitalbusiness.kz/2026-05-21/komu-prinadlezhat-krupneyshie-stroykompanii-kazahstana-vladeltsi-bi-group-bazis-a-rams-i-drugih/",
+    "https://www.linkedin.com/in/%D1%8E%D0%BB%D0%B8%D1%8F-%D1%82%D0%BE%D1%88%D0%BC%D0%B0%D1%82%D0%BE%D0%B2%D0%B0-0b395a77/"
+   ],
+   "emails": [],
+   "dept_contacts": [
+    {
+     "dept": "sales",
+     "value": "Офис продаж в Алматы, пр. Аль-Фараби 69Б, +7 727 277 7727; sales.bazis.kz",
+     "source": "https://2gis.kz/almaty/firm/70000001080850880"
+    }
+   ]
+  },
+  {
+   "name": "RAMS Qazaqstan",
+   "legal_name": "ТОО Rams Qazaqstan",
+   "website": "https://ramsqz.com",
+   "address": "ул. Жамбыла, 106, 6 этаж",
+   "units": 2,
+   "premium": true,
+   "phones": [
+    {
+     "number": "+7 700 300 1147",
+     "label": "офис, WhatsApp",
+     "source": "https://2gis.kz/almaty/firm/70000001080294609"
+    },
+    {
+     "number": "+7 727 222 4444",
+     "label": "главный номер на сайте",
+     "source": "https://ramsqz.com"
+    }
+   ],
+   "whatsapp": [
+    "https://wa.me/77003001147"
+   ],
+   "instagram": "rams_qazaqstan",
+   "ad_signals": [
+    {
+     "signal": "Ребрендинг и новый фирменный стиль, объявлен 17.11.2025",
+     "source": "https://forbes.kz/articles/rams-qazaqstan-provedet-rebrending-f79ca6",
+     "kind": "press"
+    },
+    {
+     "signal": "Grand Vie в топ-10 самых дорогих ЖК (Forbes, дек 2024)",
+     "source": "https://forbes.kz/articles/top-10-samyh-dorogih-zhk-almaty-8164b6",
+     "kind": "press"
+    },
+    {
+     "signal": "Historically heavy OOH user: digital boards gave ~15-20% of leads in 'Special Day' promo; had a dedicated head of outdoor advertising",
+     "source": "https://digitalbusiness.kz/2024-07-17/didzhital-bordi-obespechili-okolo-15-20-lidov-kak-kazahstanskiy-biznes-ispolzuet-naruzhnuyu-reklamu/",
+     "kind": "OOH / DOOH"
+    },
+    {
+     "signal": "Ребрендинг объявлен 17.11.2025: логотипы сняты с части ЖК, соцсети на паузе; вышла из Beyond Almaty как генподрядчик (сентябрь 2025)",
+     "source": "https://forbes.kz/articles/rams-qazaqstan-provedet-rebrending-f79ca6",
+     "kind": "rebrand (risk + possible new-brand campaign)"
+    }
+   ],
+   "named_people": [
+    {
+     "name": "Рамазан Булбул",
+     "position": "Основной бенефициар; руководитель ТОО «РАМС-Казахстан» по реестру egov",
+     "role": "owner",
+     "source": "https://digitalbusiness.kz/2026-05-21/komu-prinadlezhat-krupneyshie-stroykompanii-kazahstana-vladeltsi-bi-group-bazis-a-rams-i-drugih/",
+     "source_date": "2026-05",
+     "still_current": "likely",
+     "phone": "",
+     "email": "",
+     "linkedin": "",
+     "telegram": "",
+     "instagram": ""
+    },
+    {
+     "name": "Алмат Баимбетов",
+     "position": "Основной бенефициар (совладелец)",
+     "role": "owner",
+     "source": "https://digitalbusiness.kz/2026-05-21/komu-prinadlezhat-krupneyshie-stroykompanii-kazahstana-vladeltsi-bi-group-bazis-a-rams-i-drugih/",
+     "source_date": "2026-05",
+     "still_current": "likely",
+     "phone": "",
+     "email": "",
+     "linkedin": "",
+     "telegram": "",
+     "instagram": ""
+    },
+    {
+     "name": "Джем Джиритджи",
+     "position": "Заместитель генерального директора по коммерции (в 06.2024 - по развитию)",
+     "role": "commercial",
+     "source": "https://tengrinews.kz/kazakhstan_news/nas-grandioznyie-planyi-rams-qazaqstan-otvetili-kritiku-547165/",
+     "source_date": "2024-09",
+     "still_current": "unclear",
+     "phone": "",
+     "email": "",
+     "linkedin": "",
+     "telegram": "",
+     "instagram": ""
+    },
+    {
+     "name": "Артём Жук",
+     "position": "Директор по маркетингу и продажам",
+     "role": "marketing",
+     "source": "https://digitalbusiness.kz/2024-07-17/didzhital-bordi-obespechili-okolo-15-20-lidov-kak-kazahstanskiy-biznes-ispolzuet-naruzhnuyu-reklamu/",
+     "source_date": "2024-07",
+     "still_current": "unclear",
+     "phone": "",
+     "email": "",
+     "linkedin": "",
+     "telegram": "",
+     "instagram": ""
+    },
+    {
+     "name": "Айгерим Тугелбай",
+     "position": "Руководитель направления наружной рекламы",
+     "role": "marketer",
+     "source": "https://digitalbusiness.kz/2024-07-17/didzhital-bordi-obespechili-okolo-15-20-lidov-kak-kazahstanskiy-biznes-ispolzuet-naruzhnuyu-reklamu/",
+     "source_date": "2024-07",
+     "still_current": "unclear",
+     "phone": "",
+     "email": "",
+     "linkedin": "",
+     "telegram": "",
+     "instagram": ""
+    },
+    {
+     "name": "Ислам Пенюков",
+     "position": "Директор по продажам жилой недвижимости",
+     "role": "commercial",
+     "source": "https://kazpravda.kz/n/rams-beyondalmaty-novyy-simvol-roskoshi-arhitekturnogo-progressa-i-budushchego-almaty/",
+     "source_date": "2025-05",
+     "still_current": "unclear",
+     "phone": "",
+     "email": "",
+     "linkedin": "",
+     "telegram": "",
+     "instagram": ""
+    },
+    {
+     "name": "Вилен Биев",
+     "position": "Интернет-маркетолог",
+     "role": "marketer",
+     "source": "https://digitalbusiness.kz/2023-12-08/vdohnovlyayushchiy-keys-rams-qazaqstan-i-admixer-advertising-noviy-etap-v-sfere-didzhital-marketinga-kazahstana/",
+     "source_date": "2023-12",
+     "still_current": "unclear",
+     "phone": "",
+     "email": "",
+     "linkedin": "",
+     "telegram": "",
+     "instagram": ""
+    }
+   ],
+   "notes": [
+    "Осторожно со временем захода: в прессе критика ЖК RAMS Beyond, компания убирает логотипы с части ЖК (Forbes, ноя 2025)",
+    "Всего 35 ЖК по kn.kz, в продаже не уточнено",
+    "Проверка 16.12.2026: All marketing/sales names are from 2024-2025, before the Nov 2025 rebrand and turmoil reports; treat as unclear. The +7 701 220 6235 and torgestwo@mail.ru numbers shown on prg.kz (from goszakup) were NOT included - aggregator data, likely not the company's own marketing contact. Check what name/brand the company now trades under."
+   ],
+   "sources": [
+    "https://www.kn.kz/companies/view/id/15600",
+    "https://digitalbusiness.kz/2026-05-21/komu-prinadlezhat-krupneyshie-stroykompanii-kazahstana-vladeltsi-bi-group-bazis-a-rams-i-drugih/",
+    "https://tengrinews.kz/kazakhstan_news/nas-grandioznyie-planyi-rams-qazaqstan-otvetili-kritiku-547165/",
+    "https://digitalbusiness.kz/2024-07-17/didzhital-bordi-obespechili-okolo-15-20-lidov-kak-kazahstanskiy-biznes-ispolzuet-naruzhnuyu-reklamu/",
+    "https://kazpravda.kz/n/rams-beyondalmaty-novyy-simvol-roskoshi-arhitekturnogo-progressa-i-budushchego-almaty/",
+    "https://digitalbusiness.kz/2023-12-08/vdohnovlyayushchiy-keys-rams-qazaqstan-i-admixer-advertising-noviy-etap-v-sfere-didzhital-marketinga-kazahstana/"
+   ],
+   "emails": [],
+   "dept_contacts": []
+  },
+  {
+   "name": "Sensata Group",
+   "legal_name": "ТОО «Sensata Construction Group»",
+   "bin": "160140021837",
+   "website": "https://sensata.kz",
+   "address": "Абая, 42, БЦ Байконур (по kn.kz)",
+   "units": 9,
+   "premium": true,
+   "phones": [
+    {
+     "number": "700",
+     "label": "единый колл-центр (короткий номер, проверить)",
+     "source": "https://sensata.kz"
+    },
+    {
+     "number": "8 800 070 09 09",
+     "label": "Sensata Service",
+     "source": "https://sensata.kz"
+    },
+    {
+     "number": "+7 727 310 20 30",
+     "label": ""
+    }
+   ],
+   "instagram": "sensata_almaty",
+   "ad_signals": [
+    {
+     "signal": "Больше всех ЖК среди застройщиков Алматы на kn.kz (44)",
+     "source": "https://www.kn.kz/companies/developers/almaty",
+     "kind": "press"
+    },
+    {
+     "signal": "Назван лучшим застройщиком Казахстана (bes.media, 14.12.2026)",
+     "source": "https://bes.media/news/nazvan-luchshiy-zastroyschik-kazahstana/",
+     "kind": "press"
+    },
+    {
+     "signal": "Named best developer of Kazakhstan (award, Dec 2026)",
+     "source": "https://bes.media/news/nazvan-luchshiy-zastroyschik-kazahstana/",
+     "kind": "PR / award"
+    },
+    {
+     "signal": "Новый проект в Алматы ALMAJAN (7 домов, сдача 2028) в обзоре новостроек за ноябрь 2026; на сайте 9 проектов в продаже",
+     "source": "https://info.homsters.kz/analitika-rynka-novostroek-almaty-itogi-noyabrya-2026-goda/",
+     "kind": "new project launch"
+    },
+    {
+     "signal": "Привлекает деньги облигациями на AIX (программа 100 млрд ₸, второе размещение в декабре 2025) на расширение",
+     "source": "https://forbes.kz/articles/sensata-anonsiruet-vtoroe-rynochnoe-razmeshenie-na-aix-63d214",
+     "kind": "financing"
+    }
+   ],
+   "named_people": [
+    {
+     "name": "Тасболат Абдуллин",
+     "position": "Совладелец (Sensata Ltd.); бывший зампред правления BI Group по развитию",
+     "role": "owner",
+     "source": "https://kz.kursiv.media/2026-09-28/zhnb-stroitelnyi-holding-byvshego-top-menedzhera-bi-group-zarabotal-23-mlrd-tengge/",
+     "source_date": "2026-09",
+     "still_current": "likely",
+     "phone": "",
+     "email": "",
+     "linkedin": "",
+     "telegram": "",
+     "instagram": ""
+    },
+    {
+     "name": "Аскар Дуйсенбаев",
+     "position": "Совладелец (Sensata Ltd.)",
+     "role": "owner",
+     "source": "https://kz.kursiv.media/2026-09-28/zhnb-stroitelnyi-holding-byvshego-top-menedzhera-bi-group-zarabotal-23-mlrd-tengge/",
+     "source_date": "2026-09",
+     "still_current": "likely",
+     "phone": "",
+     "email": "",
+     "linkedin": "",
+     "telegram": "",
+     "instagram": ""
+    },
+    {
+     "name": "Максим Михайлов",
+     "position": "Генеральный директор Sensata Group",
+     "role": "ceo",
+     "source": "https://bes.media/news/nazvan-luchshiy-zastroyschik-kazahstana/",
+     "source_date": "2026-12",
+     "still_current": "likely",
+     "phone": "",
+     "email": "",
+     "linkedin": "",
+     "telegram": "",
+     "instagram": ""
+    },
+    {
+     "name": "Константин Кориков",
+     "position": "Коммерческий директор",
+     "role": "commercial",
+     "source": "https://digitalbusiness.kz/2026-04-29/kak-developer-upakoval-klientskiy-opit-v-odno-prilozhenie-opit-sensata-group/",
+     "source_date": "2026-04",
+     "still_current": "likely",
+     "phone": "",
+     "email": "",
+     "linkedin": "",
+     "telegram": "",
+     "instagram": ""
+    },
+    {
+     "name": "Алибек Унгарбаев",
+     "position": "Финансовый директор (и CTO)",
+     "role": "finance",
+     "source": "https://digitalbusiness.kz/2026-04-29/kak-developer-upakoval-klientskiy-opit-v-odno-prilozhenie-opit-sensata-group/",
+     "source_date": "2026-04",
+     "still_current": "likely",
+     "phone": "",
+     "email": "",
+     "linkedin": "",
+     "telegram": "",
+     "instagram": ""
+    },
+    {
+     "name": "Даир Утемисов",
+     "position": "Интернет-маркетолог, Sensata Group (должность из профиля LinkedIn в поиске)",
+     "role": "marketer",
+     "source": "https://www.linkedin.com/in/%D0%B4%D0%B0%D0%B8%D1%80-%D1%83%D1%82%D0%B5%D0%BC%D0%B8%D1%81%D0%BE%D0%B2-b802b292/",
+     "source_date": "",
+     "still_current": "unclear",
+     "phone": "",
+     "email": "",
+     "linkedin": "https://www.linkedin.com/in/%D0%B4%D0%B0%D0%B8%D1%80-%D1%83%D1%82%D0%B5%D0%BC%D0%B8%D1%81%D0%BE%D0%B2-b802b292/",
+     "telegram": "",
+     "instagram": ""
+    }
+   ],
+   "notes": [
+    "В продаже ~9 ЖК в Алматы: SAF AVENUE, BAIQADAM, NYGMET, MÁŃGILIK (бизнес), TAUKEN Residences (премиум), ALMAJAN, Qaharman, MEIIRIM, OLYMPIC PARK",
+    "Мобильного номера нет в открытом доступе: бот не напишет, нужен звонок в колл-центр",
+    "Проверка 16.12.2026: Almaty socials: t.me/Sensata_almaty, instagram.com/sensata_almaty, tiktok.com/@sensata.almaty. No marketing director named publicly; commercial director Кориков is the most relevant decision-maker found. LinkedIn title for 'Эльмира Омарбекова - Sensata Group' seen without a position - not included."
+   ],
+   "sources": [
+    "https://www.kn.kz/companies/view/id/20315",
+    "https://kz.kursiv.media/2026-09-28/zhnb-stroitelnyi-holding-byvshego-top-menedzhera-bi-group-zarabotal-23-mlrd-tengge/",
+    "https://bes.media/news/nazvan-luchshiy-zastroyschik-kazahstana/",
+    "https://digitalbusiness.kz/2026-04-29/kak-developer-upakoval-klientskiy-opit-v-odno-prilozhenie-opit-sensata-group/",
+    "https://www.linkedin.com/in/%D0%B4%D0%B0%D0%B8%D1%80-%D1%83%D1%82%D0%B5%D0%BC%D0%B8%D1%81%D0%BE%D0%B2-b802b292/"
+   ],
+   "emails": [
+    "info@sensata.kz"
+   ],
+   "dept_contacts": [
+    {
+     "dept": "sales",
+     "value": "700 (единый колл-центр, отдел продаж); офис в Алматы: пр. Абая 42, БЦ Байконур",
+     "source": "https://sensata.kz/contacts"
+    }
+   ]
+  },
+  {
+   "name": "RAAF Group",
+   "website": "https://www.raaf.group",
+   "address": "",
+   "units": 1,
+   "premium": true,
+   "phones": [
+    {
+     "number": "+7 702 001 0 001",
+     "label": "офис в Алматы"
+    }
+   ],
+   "ad_signals": [
+    {
+     "signal": "Swiss Collection Almaty: премиальный квартал, презентация в феврале 2027 (Forbes, 10.12.2026)",
+     "source": "https://forbes.kz/articles/samyy-ozhidaemyy-proekt-2027-goda-v-almaty-swiss-collection-almaty-ot-raaf-group",
+     "kind": "press"
+    },
+    {
+     "signal": "Swiss Collection Almaty (Zaha Hadid Architects) - official presentation planned Feb 2027; positioned as 'most anticipated project of 2027'; Instagram instagram.com/swisscollectionalmaty",
+     "source": "https://forbes.kz/articles/samyy-ozhidaemyy-proekt-2027-goda-v-almaty-swiss-collection-almaty-ot-raaf-group",
+     "kind": "upcoming launch"
+    },
+    {
+     "signal": "Official partner of SHARE Kazakhstan 2026 forum in Almaty (24-25 Nov 2026)",
+     "source": "https://the-steppe.com/novosti/v-almaty-vnov-projdet-mezhdunarodnyj-arhitekturnyj-forum-share-kazakhstan-2026",
+     "kind": "event sponsorship"
+    },
+    {
+     "signal": "Платная имиджевая кампания: RAAF Song с NE PROSTO ORCHESTRA (сентябрь 2026), спецпроекты на Tengrinews",
+     "source": "https://tengrinews.kz/kazakhstan_news/raaf-group-vyipustila-trek-obyedinivshiy-kobyiz-608475/",
+     "kind": "brand campaign"
+    },
+    {
+     "signal": "RAAF Park (Алматы, ул. Бекхожина 1) строится, продажи идут, сдача в IV квартале 2026",
+     "source": "https://www.kn.kz/zhilye-kompleksy/almaty/raaf-park",
+     "kind": "active sales"
+    }
+   ],
+   "named_people": [
+    {
+     "name": "Ферхат Туркан",
+     "position": "Председатель правления; сооснователь RAAF Group",
+     "role": "owner",
+     "source": "https://www.raaf.group/ru/speech",
+     "source_date": "2026",
+     "still_current": "likely",
+     "phone": "",
+     "email": "",
+     "linkedin": "",
+     "telegram": "",
+     "instagram": ""
+    },
+    {
+     "name": "Земфира Узиева",
+     "position": "Генеральный директор RAAF Group",
+     "role": "ceo",
+     "source": "https://forbes.kz/articles/samyy-ozhidaemyy-proekt-2027-goda-v-almaty-swiss-collection-almaty-ot-raaf-group",
+     "source_date": "2026-12",
+     "still_current": "likely",
+     "phone": "",
+     "email": "",
+     "linkedin": "",
+     "telegram": "",
+     "instagram": ""
+    },
+    {
+     "name": "Татьяна Решняк",
+     "position": "Коммерческий директор RAAF Group",
+     "role": "commercial",
+     "source": "https://forbes.kz/articles/samyy-ozhidaemyy-proekt-2027-goda-v-almaty-swiss-collection-almaty-ot-raaf-group",
+     "source_date": "2026-12",
+     "still_current": "likely",
+     "phone": "",
+     "email": "",
+     "linkedin": "",
+     "telegram": "",
+     "instagram": ""
+    },
+    {
+     "name": "Рустам Арипов",
+     "position": "Единственный учредитель и директор ТОО «RAAF Construction» (KASE указывает его руководителем)",
+     "role": "owner",
+     "source": "https://kase.kz/ru/listing/issuers/RAAF",
+     "source_date": "2026",
+     "still_current": "likely",
+     "phone": "",
+     "email": "",
+     "linkedin": "",
+     "telegram": "",
+     "instagram": ""
+    },
+    {
+     "name": "Виктор Шалев",
+     "position": "Директор ТОО «RAAF Construction» (по nationalbusiness.kz)",
+     "role": "ceo",
+     "source": "https://nationalbusiness.kz/news/kazahstanskiy-zastroyshik-s-bolshimi-ambitsiyami-vozmyot-v-dolg-pochti-13-mlrd-tenge-8b75bd/",
+     "source_date": "2026-08",
+     "still_current": "unclear",
+     "phone": "",
+     "email": "",
+     "linkedin": "",
+     "telegram": "",
+     "instagram": ""
+    }
+   ],
+   "notes": [
+    "Проект на стадии концепции, запуск продаж и рекламы впереди: хороший момент для разговора",
+    "Проверка 16.12.2026: Almaty office: ул. Жуковского, 13. KASE issuer contacts (+7 775 986 71 26, raaf24@mail.ru, Karaganda region address) belong to the bond-issuer entity and look unrelated to marketing - not used. Conflict on RAAF Construction director (KASE: Арипов; nationalbusiness 08.2026: Шалев). Chief architect Бахытжан Ибраев also public (Oct 2026). Strong ad-activity signals ahead of Feb 2027 launch - good timing."
+   ],
+   "emails": [
+    "info@raaf.group"
+   ],
+   "dept_contacts": [],
+   "sources": [
+    "https://www.raaf.group/ru/speech",
+    "https://forbes.kz/articles/samyy-ozhidaemyy-proekt-2027-goda-v-almaty-swiss-collection-almaty-ot-raaf-group",
+    "https://kase.kz/ru/listing/issuers/RAAF",
+    "https://nationalbusiness.kz/news/kazahstanskiy-zastroyshik-s-bolshimi-ambitsiyami-vozmyot-v-dolg-pochti-13-mlrd-tenge-8b75bd/"
+   ]
+  },
+  {
+   "name": "Exclusive Qurylys",
+   "address": "Кабанбай батыра, 104 (по kn.kz)",
+   "units": 4,
+   "premium": true,
+   "phones": [
+    {
+     "number": "+7 700 777 88 78",
+     "label": "WhatsApp"
+    },
+    {
+     "number": "+7 727 339 77 70",
+     "label": ""
+    }
+   ],
+   "ad_signals": [
+    {
+     "signal": "Exclusive Opera — самый дорогой ЖК Алматы (Forbes, дек 2024)",
+     "source": "https://forbes.kz/articles/top-10-samyh-dorogih-zhk-almaty-8164b6",
+     "kind": "press"
+    },
+    {
+     "signal": "Qargaly City в списке популярных ЖК Алматы (ноябрь 2026); на сайте продвигают Altyn City, Qargaly City, Belgravia, Altyn Ai",
+     "source": "https://info.homsters.kz/analitika-rynka-novostroek-almaty-itogi-noyabrya-2026-goda/",
+     "kind": "active sales"
+    }
+   ],
+   "named_people": [
+    {
+     "name": "Нурлан Артыкбаев",
+     "position": "Мажоритарный владелец (группа Qazaq Stroy / Exclusive Qurylys)",
+     "role": "owner",
+     "source": "https://nationalbusiness.kz/news/kvartiry-u-zastroyschika-artykbaeva-i-stroyka-na-28-7-mlrd-na-chto-tratyat-dochki-samruk-energo/",
+     "source_date": "2026-12",
+     "still_current": "likely",
+     "phone": "",
+     "email": "",
+     "linkedin": "",
+     "telegram": "",
+     "instagram": ""
+    },
+    {
+     "name": "Мамлаев Ороч Милязович",
+     "position": "Руководитель ТОО «Exclusive Qurylys» (по данным statsnet / БНС)",
+     "role": "ceo",
+     "source": "https://statsnet.co/companies/kz/4020906",
+     "source_date": "2026-11",
+     "still_current": "likely",
+     "phone": "",
+     "email": "",
+     "linkedin": "",
+     "telegram": "",
+     "instagram": ""
+    }
+   ],
+   "notes": [
+    "Контакты не найдены в открытом доступе; группа связана с Qazaq Stroy",
+    "Проверка 16.12.2026: Socials: instagram.com/exclusive_qurylys, t.me/exclusivequrylys, tiktok.com/@exclusive.qurylys.kz, YouTube channel UC0wvPcli_1Bh0xTzBvXYI8w. Same owner group as Qazaq Stroy - the new Qazaq Stroy PR director (Бендзь) may cover group communications; unconfirmed. No marketing, procurement or finance people found."
+   ],
+   "sources": [
+    "https://www.kn.kz/companies/view/id/17019",
+    "https://nationalbusiness.kz/news/kvartiry-u-zastroyschika-artykbaeva-i-stroyka-na-28-7-mlrd-na-chto-tratyat-dochki-samruk-energo/",
+    "https://statsnet.co/companies/kz/4020906"
+   ],
+   "website": "https://exin.kz",
+   "emails": [
+    "exclusivequrylys@gmail.com"
+   ],
+   "dept_contacts": [
+    {
+     "dept": "sales",
+     "value": "Центральный офис продаж: ул. Толе би 291/1; +7 700 777 88 78 (есть WhatsApp)",
+     "source": "https://exin.kz"
+    }
+   ]
+  },
+  {
+   "name": "Qazaq Stroy",
+   "legal_name": "ТОО «Qazaqstroy»",
+   "website": "https://qazaqstroy.kz",
+   "address": "ул. Жумалиева, 157; ул. Бухтарминская, 93/1",
+   "units": 0,
+   "phones": [
+    {
+     "number": "+7 747 345 00 00",
+     "label": "Алматы, WhatsApp",
+     "source": "https://qazaqstroy.kz"
+    },
+    {
+     "number": "+7 727 345 00 00",
+     "label": "Алматы, офис",
+     "source": "https://qazaqstroy.kz"
+    }
+   ],
+   "emails": [
+    "press@qazaqstroy.kz"
+   ],
+   "whatsapp": [
+    "https://wa.me/77473450000"
+   ],
+   "instagram": "qazaqstroy_official",
+   "ad_signals": [
+    {
+     "signal": "Отдельный PR-отдел (press@)",
+     "source": "https://qazaqstroy.kz",
+     "kind": "press"
+    },
+    {
+     "signal": "New PR director hired Nov 2026 - communications being built up",
+     "source": "https://kz.kursiv.media/2026-11-26/pr-direktorom-qazaq-stroy-stal-aleksej-bendz/",
+     "kind": "comms team change"
+    },
+    {
+     "signal": "Sponsored-style articles on Nauryzbay district development (zakon.kz, bes.media, Nov 2026); new 1,200-place school 2026",
+     "source": "https://bes.media/news/ot-kvadratnyh-metrov-k-kachestvu-zhizni-kak-qazaq-stroy-razvivaet-nauryzbayskiy-rayon/",
+     "kind": "PR campaign"
+    }
+   ],
+   "named_people": [
+    {
+     "name": "Нурлан Артыкбаев",
+     "position": "Учредитель и мажоритарный владелец группы компаний Qazaq Stroy",
+     "role": "owner",
+     "source": "https://nationalbusiness.kz/news/aleksey-bendz-budet-upravlyat-kommunikatsiyami-qazaq-stroy-8fb843/",
+     "source_date": "2026-11",
+     "still_current": "likely",
+     "phone": "",
+     "email": "",
+     "linkedin": "",
+     "telegram": "",
+     "instagram": ""
+    },
+    {
+     "name": "Болат Ибрагимұлы (Ибрагимулы)",
+     "position": "Управляющий директор",
+     "role": "ceo",
+     "source": "https://bes.media/news/ot-kvadratnyh-metrov-k-kachestvu-zhizni-kak-qazaq-stroy-razvivaet-nauryzbayskiy-rayon/",
+     "source_date": "2026-11",
+     "still_current": "likely",
+     "phone": "",
+     "email": "",
+     "linkedin": "",
+     "telegram": "",
+     "instagram": ""
+    },
+    {
+     "name": "Алексей Бендзь",
+     "position": "Директор по связям с общественностью (назначен 11.2026)",
+     "role": "pr",
+     "source": "https://kz.kursiv.media/2026-11-26/pr-direktorom-qazaq-stroy-stal-aleksej-bendz/",
+     "source_date": "2026-11",
+     "still_current": "likely",
+     "phone": "",
+     "email": "",
+     "linkedin": "",
+     "telegram": "",
+     "instagram": ""
+    },
+    {
+     "name": "Ли Дмитрий Денисович",
+     "position": "Руководитель ТОО «Qazaq Stroy» (БИН 050540016141) по adata; метаданные страницы называют Фалькова Н.А. - расхождение",
+     "role": "ceo",
+     "source": "https://pk.adata.kz/en/counterparty/main/company/050540016141/basic-info",
+     "source_date": "2026",
+     "still_current": "unclear",
+     "phone": "",
+     "email": "",
+     "linkedin": "",
+     "telegram": "",
+     "instagram": ""
+    }
+   ],
+   "notes": [
+    "В основном комфорт/массовый сегмент, в Алматы на сайте все ЖК сданы: слабее под нашу аудиторию",
+    "Проверка 16.12.2026: Bendz + press@qazaqstroy.kz is the clearest warm entry point in this list (fresh hire, PR mailbox published). Site lists mostly commissioned projects; Alma City in Nauryzbay is main Almaty cluster. Socials: instagram.com/qazaqstroy_official. No marketing/procurement/finance director found."
+   ],
+   "dept_contacts": [
+    {
+     "dept": "pr",
+     "value": "press@qazaqstroy.kz",
+     "source": "https://qazaqstroy.kz/ru/o-kompanii"
+    },
+    {
+     "dept": "sales",
+     "value": "+7 727 345 00 00 / +7 747 345 00 00 (WhatsApp); offices ул. Жумалиева 157, ул. Бухтарминская 93/1",
+     "source": "https://qazaqstroy.kz"
+    }
+   ],
+   "sources": [
+    "https://nationalbusiness.kz/news/aleksey-bendz-budet-upravlyat-kommunikatsiyami-qazaq-stroy-8fb843/",
+    "https://bes.media/news/ot-kvadratnyh-metrov-k-kachestvu-zhizni-kak-qazaq-stroy-razvivaet-nauryzbayskiy-rayon/",
+    "https://kz.kursiv.media/2026-11-26/pr-direktorom-qazaq-stroy-stal-aleksej-bendz/",
+    "https://pk.adata.kz/en/counterparty/main/company/050540016141/basic-info"
+   ]
+  },
+  {
+   "name": "Hayat Construction Group",
+   "units": 1,
+   "premium": true,
+   "phones": [
+    {
+     "number": "5533",
+     "label": "короткий номер"
+    },
+    {
+     "number": "+7 700 511 17 77",
+     "label": ""
+    },
+    {
+     "number": "+7 700 300 40 30",
+     "label": ""
+    },
+    {
+     "number": "+7 771 772 01 01",
+     "label": ""
+    },
+    {
+     "number": "+7 705 924 97 88",
+     "label": ""
+    }
+   ],
+   "ad_signals": [
+    {
+     "signal": "Hayat Meliora в топ-10 самых дорогих ЖК (Forbes, дек 2024)",
+     "source": "https://forbes.kz/articles/top-10-samyh-dorogih-zhk-almaty-8164b6",
+     "kind": "press"
+    },
+    {
+     "signal": "New business-class project Hayat Point (~2,000 apartments, Medeu district, 2028) in Nov 2026 overview",
+     "source": "https://info.homsters.kz/analitika-rynka-novostroek-almaty-itogi-noyabrya-2026-goda/",
+     "kind": "new project launch"
+    },
+    {
+     "signal": "Six active project sites (Meliora, Regency, Astoria, Arena, Apartments, Besagash)",
+     "source": "https://hayatconstruction.kz/about",
+     "kind": "active sales"
+    }
+   ],
+   "notes": [
+    "Контакты не найдены; ЖК Hayat Meliora, Бигельдинова 1/2",
+    "Проверка 16.12.2026: Best-documented team on its own site. Other management on /about: директор сервиса Акжол Бакиров, технический директор Абылай Кошенов, IT Арманжан Омарбакиев. Owner not found publicly. Registry head (Касанов) differs from site CEO - legal entity head vs operating CEO. Instagram: instagram.com/hayatconstructiongroup. A geoln.com listing shows a Georgian +995 hotline - excluded as not the company's."
+   ],
+   "sources": [
+    "https://www.kn.kz/zhilye-kompleksy/almaty/hayat-meliora",
+    "https://hayatconstruction.kz/about",
+    "https://pk.adata.kz/en/counterparty/main/company/211040021840/basic-info"
+   ],
+   "website": "https://hayatconstruction.kz",
+   "emails": [
+    "hello@hayatconstruction.kz"
+   ],
+   "named_people": [
+    {
+     "name": "Айдос Рахметуллаев",
+     "position": "Генеральный директор",
+     "role": "ceo",
+     "source": "https://hayatconstruction.kz/about",
+     "source_date": "2026",
+     "still_current": "likely",
+     "phone": "",
+     "email": "",
+     "linkedin": "",
+     "telegram": "",
+     "instagram": ""
+    },
+    {
+     "name": "Рената Балдекова",
+     "position": "Руководитель отдела маркетинга",
+     "role": "marketing",
+     "source": "https://hayatconstruction.kz/about",
+     "source_date": "2026",
+     "still_current": "likely",
+     "phone": "",
+     "email": "",
+     "linkedin": "",
+     "telegram": "",
+     "instagram": ""
+    },
+    {
+     "name": "Дария Раенко",
+     "position": "Директор по развитию бизнеса",
+     "role": "commercial",
+     "source": "https://hayatconstruction.kz/about",
+     "source_date": "2026",
+     "still_current": "likely",
+     "phone": "",
+     "email": "",
+     "linkedin": "",
+     "telegram": "",
+     "instagram": ""
+    },
+    {
+     "name": "Куаныш Хайруллаев",
+     "position": "Финансовый директор",
+     "role": "finance",
+     "source": "https://hayatconstruction.kz/about",
+     "source_date": "2026",
+     "still_current": "likely",
+     "phone": "",
+     "email": "",
+     "linkedin": "",
+     "telegram": "",
+     "instagram": ""
+    },
+    {
+     "name": "Касанов Мурат Зиятдинович",
+     "position": "Руководитель ТОО «Hayat Construction Group» по реестру (Adata)",
+     "role": "ceo",
+     "source": "https://pk.adata.kz/en/counterparty/main/company/211040021840/basic-info",
+     "source_date": "2026",
+     "still_current": "unclear",
+     "phone": "",
+     "email": "",
+     "linkedin": "",
+     "telegram": "",
+     "instagram": ""
+    }
+   ],
+   "dept_contacts": [
+    {
+     "dept": "sales",
+     "value": "+7 700 511 17 77 (Hayat Meliora/Regency, ул. Сагадата Нурмагамбетова 28Б); +7 700 300 40 30 (Hayat Apartments/Besagash, ул. Райымбек батыра 16)",
+     "source": "https://hayatconstruction.kz/contacts"
+    },
+    {
+     "dept": "partnerships",
+     "value": "hello@hayatconstruction.kz (указан для партнёров)",
+     "source": "https://hayatconstruction.kz/about"
+    }
+   ]
+  },
+  {
+   "name": "Seneca Partners",
+   "units": 1,
+   "premium": true,
+   "phones": [],
+   "ad_signals": [
+    {
+     "signal": "Клубный дом Seneca в топ-10 самых дорогих ЖК (Forbes, дек 2024)",
+     "source": "https://forbes.kz/articles/top-10-samyh-dorogih-zhk-almaty-8164b6",
+     "kind": "press"
+    }
+   ],
+   "notes": [
+    "Контакты не найдены",
+    "Проверка 16.12.2026: Single small project: club house Seneca (Керей-Жанибек хандар 29/5, 20 apartments), delivered 2024/Q1 2025. No new project found - low priority target. No website or official phone found (2GIS page could not be read)."
+   ],
+   "sources": [
+    "https://www.kn.kz/zhilye-kompleksy/almaty/seneca",
+    "https://statsnet.co/en/companies/kz/87568061"
+   ],
+   "website": "",
+   "emails": [],
+   "named_people": [
+    {
+     "name": "Руднев Дмитрий Германович",
+     "position": "Руководитель ТОО «Seneca Partners» (ранее - Адильханова Орынгуль Каирбековна)",
+     "role": "ceo",
+     "source": "https://statsnet.co/en/companies/kz/87568061",
+     "source_date": "2026-11",
+     "still_current": "likely",
+     "phone": "",
+     "email": "",
+     "linkedin": "",
+     "telegram": "",
+     "instagram": ""
+    }
+   ],
+   "dept_contacts": [
+    {
+     "dept": "sales",
+     "value": "Офис продаж: БЦ Гранд Коктем, пр. Достык 210Б, этаж -1, офис 1 (телефон не указан)",
+     "source": "https://korter.kz/%D1%82%D0%BE%D0%BE-kemel-partners"
+    }
+   ]
+  },
+  {
+   "name": "Mangosteen Development",
+   "units": 1,
+   "premium": true,
+   "phones": [],
+   "ad_signals": [
+    {
+     "signal": "Belle View, 3-е место среди самых дорогих ЖК (Forbes, дек 2024)",
+     "source": "https://forbes.kz/articles/top-10-samyh-dorogih-zhk-almaty-8164b6",
+     "kind": "press"
+    }
+   ],
+   "notes": [
+    "Контакты и статус продаж не проверены",
+    "Проверка 16.12.2026: Small premium developer (also listed as 'Everest Development'). Only known project: ЖК Belle View, ул. Каппарова 187, Бостандыкский р-н, delivered 2024 (korter.kz/kn.kz). Sales office per korter.kz: пр. Аль-Фараби 122/1, daily 10:00-19:00; phone hidden on the portal. Legal address per Adata: Медеуский р-н, пр. Достык 188, офис 302/4; registered 25.11.2019. Adata itself warns data may be outdated. No new project found for 2025-2026, so low ad activity likely. Sources: https://korter.kz/mangosteen-development , https://www.kn.kz/zhilye-kompleksy/almaty/belle-view"
+   ],
+   "website": "",
+   "emails": [],
+   "named_people": [
+    {
+     "name": "Нурбосынов Баглан Мухтарович",
+     "position": "Директор (руководитель) ТОО «Mangosteen Development», БИН 191140024802",
+     "role": "ceo",
+     "source": "https://pk.adata.kz/en/counterparty/main/company/191140024802/basic-info",
+     "source_date": "2026",
+     "still_current": "unclear",
+     "phone": "",
+     "email": "",
+     "linkedin": "",
+     "telegram": "",
+     "instagram": ""
+    }
+   ],
+   "dept_contacts": [],
+   "sources": [
+    "https://pk.adata.kz/en/counterparty/main/company/191140024802/basic-info"
+   ]
+  },
+  {
+   "name": "Kusto Home (ЖК Diamond)",
+   "units": 1,
+   "premium": true,
+   "phones": [],
+   "notes": [
+    "Koktobe City — наш ЖК с экранами: партнёр, не предлагать как рекламодателя без решения",
+    "Проверка 16.12.2026: Koktobe City fully delivered Dec 2024; current project ЖК Diamond (Бостандыкский р-н, напротив MEGA Alma-Ata, ул. Кожабекова/Брауна, 9 этажей, премиум, сдача 2028) - active sales and regular PR in 2025-2026, strong target. Official Instagram linked from Forbes: instagram.com/kusto_home. Has an in-house press service (фото 'архив пресс-службы') but no named PR/marketing person found. Statsnet lists ТОО KUSTO HOME (БИН 070940014490) director Утемисов Мурат Мусаевич, address Медеуский р-н, ул. Сагадата Нурмагамбетова 140 (https://statsnet.co/companies/kz/36932855). Official website not confirmed (kustohome.kz could not be fetched)."
+   ],
+   "sources": [
+    "https://www.kustogroup.com/meetthebusiness/real-estate/kusto-kazakhstan",
+    "https://forbes.kz/articles/vpervye-v-kazahstane-kusto-home-vnedryaet-sistemu-ochistki-vozduha-s-hepa-filtrami-b24bd4",
+    "https://kz.kursiv.media/?p=6517309",
+    "https://kustogroup.com/leadership"
+   ],
+   "website": "",
+   "emails": [],
+   "named_people": [
+    {
+     "name": "Мурат Утемисов (Murat Utemissov / Утемисов Мурат Мусаевич)",
+     "position": "Генеральный директор Kusto Home; член совета Kusto Group",
+     "role": "ceo",
+     "source": "https://forbes.kz/articles/vpervye-v-kazahstane-kusto-home-vnedryaet-sistemu-ochistki-vozduha-s-hepa-filtrami-b24bd4",
+     "source_date": "2026-08",
+     "still_current": "likely",
+     "phone": "",
+     "email": "",
+     "linkedin": "",
+     "telegram": "",
+     "instagram": ""
+    },
+    {
+     "name": "Олжас Әлпейіс",
+     "position": "Руководитель Megapolis Residence (компания Kusto Home, застройщик ЖК Diamond)",
+     "role": "ceo",
+     "source": "https://kz.kursiv.media/?p=6517309",
+     "source_date": "2025-04",
+     "still_current": "unclear",
+     "phone": "",
+     "email": "",
+     "linkedin": "",
+     "telegram": "",
+     "instagram": ""
+    },
+    {
+     "name": "Еркин Татишев (Yerkin Tatishev)",
+     "position": "Председатель Kusto Group (группа-владелец Kusto Home)",
+     "role": "owner",
+     "source": "https://kustogroup.com/leadership",
+     "source_date": "2026",
+     "still_current": "likely",
+     "phone": "",
+     "email": "",
+     "linkedin": "",
+     "telegram": "",
+     "instagram": ""
+    },
+    {
+     "name": "Alex Donov",
+     "position": "Член совета и финансовый директор Kusto Group (уровень группы, не Kusto Home)",
+     "role": "finance",
+     "source": "https://kustogroup.com/leadership",
+     "source_date": "2026",
+     "still_current": "likely",
+     "phone": "",
+     "email": "",
+     "linkedin": "",
+     "telegram": "",
+     "instagram": ""
+    }
+   ],
+   "dept_contacts": [],
+   "ad_signals": [
+    {
+     "signal": "Партнерский (спонсорский) материал на nur.kz о старте продаж ЖК Diamond: рассрочка, 15 квартир с бриллиантом, сдача 2028",
+     "source": "https://www.nur.kz/society/2305218-legenda-o-brilliantovom-dome-raskryta-kusto-home-anonsirovali-novyy-proekt-zhk-diamond/",
+     "kind": "paid media / sales launch (2025-11)"
+    },
+    {
+     "signal": "Меморандум Kusto Home и Samsung для ЖК Diamond, программа привилегий для жителей; фото пресс-службы",
+     "source": "https://forbes.kz/articles/inzheneriya-vmesto-dekora-kusto-home-vyvodit-premialnoe-zhile-na-novyy-uroven-cf280d",
+     "kind": "PR / co-marketing (2026-08)"
+    },
+    {
+     "signal": "Diamond Air System (HEPA) - PR-материал на Forbes.kz, фото пресс-службы",
+     "source": "https://forbes.kz/articles/vpervye-v-kazahstane-kusto-home-vnedryaet-sistemu-ochistki-vozduha-s-hepa-filtrami-b24bd4",
+     "kind": "PR (2026-08)"
+    }
+   ]
+  },
+  {
+   "name": "Esentai City (AV-Construction)",
+   "units": 1,
+   "premium": true,
+   "phones": [],
+   "named_people": [
+    {
+     "name": "Алмас Абдыгаппаров",
+     "position": "Основатель Parmigiano Group; создатель ТОО «AV-Construction», девелопера ЖК Esentai City",
+     "role": "owner",
+     "source": "https://bes.media/news/perepisali-sebe-nedvigi-na-46-mlrd-tenge-sudebnie-batalii-za-elitniy-zhk-69e13b/",
+     "source_date": "2024-01",
+     "still_current": "unclear",
+     "phone": "",
+     "email": "",
+     "linkedin": "",
+     "telegram": "",
+     "instagram": ""
+    },
+    {
+     "name": "Ольга Абдыгаппарова",
+     "position": "Назначена директором ТОО «AV-Construction» (оспаривается в суде)",
+     "role": "ceo",
+     "source": "https://bes.media/news/perepisali-sebe-nedvigi-na-46-mlrd-tenge-sudebnie-batalii-za-elitniy-zhk-69e13b/",
+     "source_date": "2024-01",
+     "still_current": "unclear",
+     "phone": "",
+     "email": "",
+     "linkedin": "",
+     "telegram": "",
+     "instagram": ""
+    },
+    {
+     "name": "Сержан Жумашов",
+     "position": "Основатель и председатель Capital Partners (Esentai Tower, Esentai Mall, Esentai Park) - связь с ЖК Esentai City НЕ подтверждена",
+     "role": "owner",
+     "source": "https://forbes.kz/articles/partner_kapitala",
+     "source_date": "2015-01",
+     "still_current": "unclear",
+     "phone": "",
+     "email": "",
+     "linkedin": "",
+     "telegram": "",
+     "instagram": ""
+    },
+    {
+     "name": "Надежда Рязанцева",
+     "position": "директор по маркетингу",
+     "source": "https://tribune.kz/kak-snizit-stoimost-i-povysit-kachestvo-lida-v-tri-raza-v-nishe-elitnoj-nedvizhimosti/",
+     "source_date": "2022-05",
+     "still_current": "unclear"
+    }
+   ],
+   "notes": [
+    "Источник 2022 года: проверить, на месте ли человек",
+    "Проверка 16.12.2026: DOUBTFUL MAPPING: public sources name ТОО AV-Construction (Almas Abdygapparov / Parmigiano Group) as developer of ЖК Esentai City (пр. Аль-Фараби 116), not Capital Partners. kn.kz lists developer AV Construction, one block still 'строится'. The company has been in a years-long shareholder/raider court dispute (founders Tanashev, Abizhanov, Babayev, Altybasarov detained 2022); in Oct 2026 the Almaty akimat commission decided to lift arrests and continue construction for shareholders (https://informburo.kz/novosti/v-almaty-nasli-resenie-dlia-dolshhikov-esentai-city-i-eshhe-cetyrex-zk). Confiscated units sold via eQazyna (bes.media 2026-04). Capital Partners (Zhumashov; Boranbaev bought 50% of Esentai Tower/Mall) is a separate commercial developer; its 2015 Forbes data on CEO (Erkan Erkek, 2007) is too old to use. Recommend the team confirm which entity they mean before outreach; currently a poor ad prospect due to the dispute."
+   ],
+   "website": "",
+   "emails": [],
+   "dept_contacts": [],
+   "ad_signals": [],
+   "sources": [
+    "https://bes.media/news/perepisali-sebe-nedvigi-na-46-mlrd-tenge-sudebnie-batalii-za-elitniy-zhk-69e13b/",
+    "https://forbes.kz/articles/partner_kapitala"
+   ]
+  },
+  {
+   "name": "Capital Invest Construct",
+   "units": 0,
+   "phones": [],
+   "named_people": [
+    {
+     "name": "Нартай Курманкулов",
+     "position": "Основатель группы Capital Invest Construct",
+     "role": "owner",
+     "source": "https://forbes.kz/articles/kak-arhitektor-nartay-kurmankulovpostroil-krupnyy-developerskiy-biznes-c91307",
+     "source_date": "2025-10",
+     "still_current": "likely",
+     "phone": "",
+     "email": "",
+     "linkedin": "",
+     "telegram": "",
+     "instagram": ""
+    }
+   ],
+   "notes": [
+    "Основные проекты в Алматы; число проектов в продаже не проверено",
+    "Проверка 16.12.2026: Group has an in-house marketing and sales function (per Forbes 2025) but no named marketing/commercial/finance heads were found. Older Forbes piece (2024-06) also names only the founder. Official website and phones not found in fetchable sources (krisha developer page blocked). Gagarin Terrace built 2020 (kn.kz)."
+   ],
+   "website": "",
+   "emails": [],
+   "dept_contacts": [],
+   "ad_signals": [
+    {
+     "signal": "Forbes.kz профиль основателя: группа из 24 направлений, включая собственный маркетинг и продажи; проекты в Алматы (Ashyq Tobe, Gagarin Terrace, Art Villa, Capital Tower, план Element Tower и коммерческий кластер у гольф-клуба Arial), Шымкенте (Capital City), Астане, Усть-Каменогорске",
+     "source": "https://forbes.kz/articles/kak-arhitektor-nartay-kurmankulovpostroil-krupnyy-developerskiy-biznes-c91307",
+     "kind": "PR / pipeline (2025-10)"
+    }
+   ],
+   "sources": [
+    "https://forbes.kz/articles/kak-arhitektor-nartay-kurmankulovpostroil-krupnyy-developerskiy-biznes-c91307"
+   ]
+  },
+  {
+   "name": "Novec",
+   "units": 0,
+   "phones": [],
+   "notes": [
+    "15 ЖК по kn.kz, класс не проверен",
+    "Проверка 16.12.2026: Строительная компания NOVEC, в строительстве с 2002 г. Projects: ЖК Oscar, Baikonyr, Pioneer, Atlant, Moskva, Opera, Акниет (built 2018), БЦ Novec (weproject.media 2021-10; kn.kz). Instagram: @novec.kz (weproject). novec.kz shows only 'Coming soon' (2026-12). Krisha lists address Ауэзовский р-н, мкр. 8, 41/6 (search snippet only; page not fetchable). No management names found in public sources; registry lookup for the legal entity did not return a match. No 2025-2026 launch found."
+   ],
+   "sources": [
+    "https://www.kn.kz/companies/developers/almaty"
+   ],
+   "website": "https://novec.kz",
+   "emails": [],
+   "named_people": [],
+   "dept_contacts": [],
+   "ad_signals": []
+  },
+  {
+   "name": "Saba Group",
+   "units": 0,
+   "phones": [
+    {
+     "number": "+7 708 972 61 41",
+     "label": ""
+    },
+    {
+     "number": "+7 700 836 70 17",
+     "label": ""
+    },
+    {
+     "number": "+7 708 972 09 79",
+     "label": "WhatsApp"
+    },
+    {
+     "number": "+7 707 218 16 65",
+     "label": ""
+    }
+   ],
+   "notes": [
+    "9 ЖК по kn.kz, класс не проверен",
+    "Проверка 16.12.2026: Group of ТОО «СеАй KZ», «ТемирПром XXI» (юр. лицо на сайте, ул. Бегалина 7), «Есентай Строй», «СК Мега», «Рамут». Social: Instagram/Facebook sabagroup.kz, Telegram t.me/sabagroupkz, X SABA_GROUP_KZ. President changed: 2021 press named Ержан Абдикадиров, current site names Карбозов Ильяс. No named marketing/PR person. Best-documented company in this batch."
+   ],
+   "sources": [
+    "https://www.kn.kz/companies/developers/almaty",
+    "https://sabagroup.kz",
+    "https://forbes.kz/articles/kak_saba_group_uchli_predlojeniya_almatintsev"
+   ],
+   "website": "https://sabagroup.kz",
+   "emails": [
+    "info@sabagroup.kz",
+    "snab@sabagroup.kz"
+   ],
+   "named_people": [
+    {
+     "name": "Карбозов Ильяс",
+     "position": "Президент",
+     "role": "ceo",
+     "source": "https://sabagroup.kz",
+     "source_date": "2026-12",
+     "still_current": "likely",
+     "phone": "",
+     "email": "",
+     "linkedin": "",
+     "telegram": "",
+     "instagram": ""
+    },
+    {
+     "name": "Саурыков Алмас",
+     "position": "Начальник офиса продаж",
+     "role": "commercial",
+     "source": "https://sabagroup.kz",
+     "source_date": "2026-12",
+     "still_current": "likely",
+     "phone": "",
+     "email": "",
+     "linkedin": "",
+     "telegram": "",
+     "instagram": ""
+    },
+    {
+     "name": "Ержан Абдикадиров",
+     "position": "Президент строительного холдинга SABA Group (данные 2021 года)",
+     "role": "ceo",
+     "source": "https://forbes.kz/articles/kak_saba_group_uchli_predlojeniya_almatintsev",
+     "source_date": "2021-05",
+     "still_current": "unclear",
+     "phone": "",
+     "email": "",
+     "linkedin": "",
+     "telegram": "",
+     "instagram": ""
+    }
+   ],
+   "dept_contacts": [
+    {
+     "dept": "procurement",
+     "value": "snab@sabagroup.kz / +7 707 218 16 65 (на сайте: 'по вопросам сотрудничества и предложений')",
+     "source": "https://sabagroup.kz"
+    },
+    {
+     "dept": "sales",
+     "value": "+7 700 836 70 17 (отдел продаж жилой недвижимости, ул. Халиуллина 140/5 корп. 9, ежедневно 09:00-19:00)",
+     "source": "https://sabagroup.kz"
+    },
+    {
+     "dept": "sales",
+     "value": "+7 708 972 09 79 (коммерческая и офисная недвижимость; WhatsApp; ул. Бегалина 7)",
+     "source": "https://sabagroup.kz"
+    }
+   ],
+   "ad_signals": [
+    {
+     "signal": "На сайте в работе: ЖК Арман Сити (ул. Халиуллина, поэтапная сдача до IV кв. 2026), БЦ SABA Tower (Сатпаева 29г, 2026), БЦ SABA Plaza (Кожамкулова 261, 2026), новая очередь БЦ SABA Alfarabi",
+     "source": "https://sabagroup.kz",
+     "kind": "active projects / sales"
+    }
+   ]
+  },
+  {
+   "name": "Atrix Group",
+   "units": 0,
+   "phones": [],
+   "notes": [
+    "5 ЖК по kn.kz, класс не проверен",
+    "Проверка 16.12.2026: Строительная компания Atrix Group, на рынке с 2002 г.; адрес по kn.kz: г. Алматы, пр. Назарбаева 223 (https://www.kn.kz/companies/view/id/26976). 5 ЖК on kn.kz incl. Альтаир, Дубровка, на Жамакаева (others from search snippets: Jer Ana, Жеруйык, Атмосфера - not verified). Phone hidden on kn.kz. No website, legal entity or management names found."
+   ],
+   "sources": [
+    "https://www.kn.kz/companies/developers/almaty"
+   ],
+   "website": "",
+   "emails": [],
+   "named_people": [],
+   "dept_contacts": [],
+   "ad_signals": [
+    {
+     "signal": "Продажи от застройщика по проекту на ул. Жамакаева (строится, срок IV кв. 2026) и коттеджному городку Дубровка (строится, срок IV кв. 2026, по kn.kz без полного пакета разрешений)",
+     "source": "https://www.kn.kz/zhilye-kompleksy/almaty/na-zhamakaeva",
+     "kind": "active sales"
+    }
+   ]
+  },
+  {
+   "name": "TAU Development",
+   "units": 0,
+   "phones": [
+    {
+     "number": "+7 727 311 50 50",
+     "label": ""
+    }
+   ],
+   "notes": [
+    "4 ЖК по kn.kz, класс не проверен",
+    "Проверка 16.12.2026: Developer since 2017; projects Abay130, White Residence, Braun, Terra. 2GIS: ТОО Tau Development, пр. Серкебаева 91 блок А (Terra); kn.kz address Абая 130/2. Social: Instagram/Facebook taudevelopment, TikTok tau_development. No management names found. Note: 'Tau House Development' (ЖК Tau-House) is a different name on kn.kz, link not confirmed."
+   ],
+   "sources": [
+    "https://www.kn.kz/companies/developers/almaty"
+   ],
+   "website": "https://taudevelopment.com",
+   "emails": [
+    "info@taudevelopment.com",
+    "sales@taudevelopment.com"
+   ],
+   "named_people": [],
+   "dept_contacts": [
+    {
+     "dept": "sales",
+     "value": "+7 727 311 50 50 (отдел продаж)",
+     "source": "https://taudevelopment.com"
+    },
+    {
+     "dept": "sales",
+     "value": "sales@taudevelopment.com",
+     "source": "https://2gis.kz/almaty/firm/70000001041847069"
+    }
+   ],
+   "ad_signals": [
+    {
+     "signal": "Старт продаж второй очереди ЖК White Residence 30.07.2025 (сайт компании)",
+     "source": "https://taudevelopment.com",
+     "kind": "sales launch (2025-07)"
+    },
+    {
+     "signal": "Участие в Asia Pacific Property Awards и MIPIM 2019 (ЖК Terra; ранее Abay130 и Braun)",
+     "source": "https://propertyawards.net/digital/tau-development-will-compete-for-the-winners-place",
+     "kind": "awards / brand (2019)"
+    }
+   ]
+  }
+ ]
+}

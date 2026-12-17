@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elevision Sales System</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23111'/><path d='M10 9h12v3H13.5v2.5H21v3h-7.5V20H22v3H10z' fill='white'/></svg>">
+<link rel="stylesheet" href="/styles.css?v=4">
+</head>
+<body>
+<div id="login" class="login" hidden>
+  <form class="login-card" id="loginForm">
+    <div class="brand-mark big">E</div>
+    <h1>Elevision Sales System</h1>
+    <label class="field"><span>Пароль</span><input type="password" name="password" autocomplete="current-password" required autofocus></label>
+    <p class="form-error" id="loginError" role="alert"></p>
+    <button class="btn primary wide" type="submit">Войти</button>
+  </form>
+</div>
+
+<div id="app" class="app" hidden>
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark">E</div><div><b>Elevision</b><small>Поиск клиентов и бот в WhatsApp</small></div></div>
+    <nav id="nav">
+      <a href="#/leads" data-page="leads"><i>⌕</i>Поиск клиентов</a>
+      <a href="#/live" data-page="live"><i>◉</i>Пульт</a>
+      <a href="#/dialogs" data-page="dialogs"><i>✉</i>Диалоги<span class="badge" id="humanBadge" hidden></span></a>
+      <a href="#/scenarios" data-page="scenarios"><i>☰</i>Сценарии</a>
+      <a href="#/kb" data-page="kb"><i>❖</i>База знаний</a>
+      <a href="#/mailing" data-page="mailing"><i>➤</i>Рассылка</a>
+      <a href="#/meetings" data-page="meetings"><i>◷</i>Встречи</a>
+      <a href="#/settings" data-page="settings"><i>⚙</i>Настройки</a>
+    </nav>
+    <div class="side-foot">
+      <div id="modeBadges" class="mode-badges"></div>
+      <button class="bot-switch" id="botSwitch" type="button" aria-pressed="true">
+        <span class="dot"></span><span class="label">Бот работает</span><span class="hint">нажмите, чтобы остановить</span>
+      </button>
+      <button class="link-btn" id="logoutBtn" type="button">Выйти</button>
+    </div>
+  </aside>
+  <main id="main" class="main" tabindex="-1"></main>
+</div>
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<div id="modal" class="modal" hidden><div class="modal-card" role="dialog" aria-modal="true"></div></div>
+<script src="/app.js?v=4"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "name": "elevision-sales-system",
+  "version": "3.0.0",
+  "description": "Elevision Sales System: поиск клиентов (ЛПР по рекламе) + ИИ-бот в WhatsApp, который доводит до встречи",
+  "main": "src/server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node test/run.js && node test/integration.js && node test/integration360.js && node test/integrationWazzup.js && node test/integrationGreen.js && node test/integrationOpenAI.js && node test/v2.js && node test/leads.js && node test/lpr.js && node test/linkedin.js && node test/tgapp.js",
+    "check": "node scripts/preflight.js",
+    "connect": "node scripts/connect.js",
+    "setup": "node scripts/setup.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.7.0",
+    "express": "^4.21.2"
+  }
+}
