@@ -116,6 +116,14 @@ app.post('/api/messages', needUser(), async (req, res) => {
   }
   res.json(out);
 });
+app.post('/api/llm/parse', needUser(), async (req, res) => {
+  const text = String(req.body.text || '');
+  const intentLib = require('./intent');
+  let rule = null; try { rule = intentLib.parse(text); } catch (e) { rule = { error: e.message }; }
+  let smart = null, err = null;
+  try { smart = await require('./llm').parseIntent(text, rule); } catch (e) { err = e.message; }
+  res.json({ rule, smart, err });
+});
 app.post('/api/llm/test', needUser(), async (req, res) => {
   try {
     const llm = require('./llm');
