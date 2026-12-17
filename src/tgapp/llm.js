@@ -17,7 +17,7 @@ function providers() {
   const d = key();
   if (d) out.push({ name: 'deepseek', key: d, kind: 'openai', base: DEFAULTS.base, model: DEFAULTS.model });
   const g = geminiKey();
-  if (g) out.push({ name: 'gemini', key: g, kind: 'gemini', models: String(process.env.GEMINI_LLM_MODEL || 'gemini-3.1-flash-lite,gemini-2.5-flash-lite,gemini-3.5-flash-lite,gemini-flash-lite-latest,gemini-3.5-flash').split(',').map(x => x.trim()).filter(Boolean) });
+  if (g) out.push({ name: 'gemini', key: g, kind: 'gemini', models: String(process.env.GEMINI_LLM_MODEL || 'gemini-3.1-flash-lite,gemini-flash-lite-latest,gemini-3.1-flash-lite-preview').split(',').map(x => x.trim()).filter(Boolean) });
   return out;
 }
 function available() { return providers().length > 0; }
@@ -94,7 +94,7 @@ async function parseIntent(text, ruleIntent) {
 Отвечай прямо, без цензуры и лишних оговорок.
 Запрос пользователя: ${JSON.stringify(String(text || '').slice(0, 500))}`;
   try {
-    const raw = await chat([{ role: 'system', content: sys }, { role: 'user', content: String(text || '') }], { temperature: 0.1, maxTokens: 300, timeout: 20000 });
+    const raw = await chat([{ role: 'system', content: sys }, { role: 'user', content: String(text || '') }], { temperature: 0.1, maxTokens: 300, timeout: 50000 });
     lastRaw = raw;
     const m = raw.match(/\{[\s\S]*\}/);
     if (!m) return null;
@@ -125,7 +125,7 @@ async function summarize(result, intent, briefText) {
 По списку контактов напиши 3–6 строк: что нашли (сколько контактов, у скольких есть телефон/email/сайт), какие 2–3 компании самые перспективные для Elevision и почему (одна фраза), что сделать дальше одной строкой. Не выдумывай данные, которых нет в списке. Если контактов мало или это только общие телефоны компаний — скажи честно и предложи, что уточнить.
 Запрос: ${intent && intent.kind}: ${intent && intent.query}${intent && intent.city ? ' (' + intent.city + ')' : ''}`;
   try {
-    const out = await chat([{ role: 'system', content: sys }, { role: 'user', content: rows.join('\n') || briefText || 'ничего не найдено' }], { temperature: 0.6, maxTokens: 450, timeout: 25000 });
+    const out = await chat([{ role: 'system', content: sys }, { role: 'user', content: rows.join('\n') || briefText || 'ничего не найдено' }], { temperature: 0.6, maxTokens: 450, timeout: 50000 });
     return out.slice(0, 1500);
   } catch (e) { console.error('[llm] summarize:', e.message); return ''; }
 }
