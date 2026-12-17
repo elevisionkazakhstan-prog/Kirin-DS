@@ -69,9 +69,9 @@ async function chat(messages, opts = {}) {
     try {
       const text = p.kind === 'gemini' ? await callGemini(p, messages, opts) : await callOpenAI(p, messages, opts);
       if (text) { lastProvider = p.name; return text; }
-    } catch (e) { lastErr = e; console.error('[llm:' + p.name + ']', e.message); }
+    } catch (e) { lastErr = e; lastRaw = 'ERR ' + p.name + ': ' + e.message; console.error('[llm:' + p.name + ']', e.message); }
   }
-  throw lastErr || new Error('LLM недоступен');
+  throw lastErr || new Error('LLM недоступен: ' + lastRaw);
 }
 
 const CITIES = ['Алматы', 'Астана', 'Шымкент', 'Караганда', 'Актобе', 'Тараз', 'Павлодар', 'Семей', 'Атырау', 'Костанай', 'Усть-Каменогорск', 'Кызылорда', 'Актау', 'Туркестан', 'Петропавловск', 'Уральск', 'Кокшетау', 'Талдыкорган', 'Темиртау', 'Жезказган', 'Экибастуз'];
