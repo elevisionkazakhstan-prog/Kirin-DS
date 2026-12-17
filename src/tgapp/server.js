@@ -54,7 +54,7 @@ app.get('/api/me', needUser('any'), (req, res) => {
   res.json({
     user: { id: fresh.user_id, name: [fresh.first_name, fresh.last_name].filter(Boolean).join(' '), username: fresh.username, role: fresh.role, status: fresh.status },
     access, note, owner: fresh.role === 'owner', appUrl: process.env.WEBAPP_URL || '',
-    features: { voice: media.configured(), green: mailer.green().ready, gemini: !!creds.get('gemini_key'), deepseek: !!creds.get('deepseek_key') },
+    features: { voice: media.configured(), green: mailer.green().ready, gemini: !!creds.get('gemini_key'), deepseek: !!creds.get('deepseek_key'), llm: require('./llm').available() },
   });
 });
 app.post('/api/join', needUser('any'), (req, res) => {

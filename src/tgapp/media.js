@@ -1,6 +1,6 @@
 'use strict';
 // Мультимодальный ввод: голос → текст, фото/скриншот → текст запроса (Google Gemini API).
-const MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+const MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-2.5-flash'];
 
 function key() { try { return require('./creds').get('gemini_key') || ''; } catch { return process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || ''; } }
 function configured() { return !!key(); }

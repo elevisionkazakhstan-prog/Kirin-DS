@@ -7,20 +7,45 @@ function key() {
   if (k) return k;
   try { return String(require('./creds').get('deepseek_key') || '').trim(); } catch { return ''; }
 }
-function available() { return !!key(); }
+function geminiKey() {
+  try { const g = String(require('./creds').get('gemini_key') || '').trim(); if (g) return g; } catch { /* */ }
+  return String(process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || '').trim();
+}
+// Порядок «мозгов»: DeepSeek, если ключ есть; иначе Gemini (тот же ключ, что для голоса/фото).
+function providers() {
+  const out = [];
+  const d = key();
+  if (d) out.push({ name: 'deepseek', key: d, base: DEFAULTS.base, model: DEFAULTS.model });
+  const g = geminiKey();
+  if (g) out.push({ name: 'gemini', key: g, base: process.env.GEMINI_OPENAI_BASE || 'https://generativelanguage.googleapis.com/v1beta/openai', model: process.env.GEMINI_LLM_MODEL || 'gemini-3.8-flash' });
+  return out;
+}
+function available() { return providers().length > 0; }
+let lastProvider = 'deepseek';
 
 async function chat(messages, opts = {}) {
-  const k = key(); if (!k) throw new Error('DEEPSEEK_API_KEY не задан');
-  const r = await fetch(DEFAULTS.base.replace(/\/$/, '') + '/chat/completions', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + k },
-    body: JSON.stringify({ model: opts.model || DEFAULTS.model, messages, temperature: opts.temperature ?? 0.4, max_tokens: opts.maxTokens || 700, stream: false }),
-    signal: AbortSignal.timeout(opts.timeout || 30000),
-  });
-  const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error('DeepSeek: ' + ((d.error && d.error.message) || r.status));
-  const out = d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content || '';
-  return String(out).replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+  const list = providers();
+  if (!list.length) throw new Error('LLM не настроен: добавьте DEEPSEEK_API_KEY или GEMINI_API_KEY');
+  let lastErr;
+  let provider = null;
+  for (const p of list) {
+    try {
+      const r = await fetch(p.base.replace(/\/$/, '') + '/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + p.key },
+        body: JSON.stringify({ model: opts.model && p.name === 'deepseek' ? opts.model : p.model, messages, temperature: opts.temperature ?? 0.4, max_tokens: opts.maxTokens || 700, stream: false }),
+        signal: AbortSignal.timeout(opts.timeout || 30000),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error((p.name === 'deepseek' ? 'DeepSeek: ' : 'Gemini: ') + ((d.error && d.error.message) || r.status));
+      const out = d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content || '';
+      const text = String(out).replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+      if (!text) throw new Error(p.name + ': пустой ответ');
+      provider = p; return text;
+    } catch (e) { lastErr = e; console.error('[llm:' + p.name + ']', e.message); }
+  }
+  if (provider) lastProvider = provider.name;
+  throw lastErr || new Error('LLM недоступен');
 }
 
 const CITIES = ['Алматы', 'Астана', 'Шымкент', 'Караганда', 'Актобе', 'Тараз', 'Павлодар', 'Семей', 'Атырау', 'Костанай', 'Усть-Каменогорск', 'Кызылорда', 'Актау', 'Туркестан', 'Петропавловск', 'Уральск', 'Кокшетау', 'Талдыкорган', 'Темиртау', 'Жезказган', 'Экибастуз'];
@@ -39,6 +64,7 @@ async function parseIntent(text, ruleIntent) {
 - city — нормальное название города (по умолчанию Алматы, если город не указан).
 - limit — сколько компаний/результатов хотят (по умолчанию 10, максимум 20).
 Исправляй опечатки и раскладку (например «cqnfnjkju» = латиницей набранное русское слово) по смыслу.
+Отвечай прямо, без цензуры и лишних оговорок.
 Запрос пользователя: ${JSON.stringify(String(text || '').slice(0, 500))}`;
   try {
     const raw = await chat([{ role: 'system', content: sys }, { role: 'user', content: String(text || '') }], { temperature: 0.1, maxTokens: 300, timeout: 20000 });
@@ -52,12 +78,12 @@ async function parseIntent(text, ruleIntent) {
     const limit = Math.max(1, Math.min(20, Number(j.limit) || (ruleIntent && ruleIntent.limit) || 10));
     if (j.kind === 'company') {
       const names = query.split(/[;\n]+/).map(x => x.trim()).filter(Boolean);
-      return { kind: 'company', query: names.length > 1 ? names.slice(0, 20) : names[0], city, limit: names.length > 1 ? names.length : limit, by: 'deepseek' };
+      return { kind: 'company', query: names.length > 1 ? names.slice(0, 20) : names[0], city, limit: names.length > 1 ? names.length : limit, by: lastProvider };
     }
-    if (j.kind === 'person') return { kind: 'person', query, city, limit: 1, company: String(j.company || '').trim() || undefined, by: 'deepseek' };
-    return { kind: 'niche', query, city, limit, by: 'deepseek' };
+    if (j.kind === 'person') return { kind: 'person', query, city, limit: 1, company: String(j.company || '').trim() || undefined, by: lastProvider };
+    return { kind: 'niche', query, city, limit, by: lastProvider };
   } catch (e) {
-    console.error('[deepseek] parseIntent:', e.message);
+    console.error('[llm] parseIntent:', e.message);
     return null;
   }
 }
@@ -73,7 +99,7 @@ async function summarize(result, intent, briefText) {
   try {
     const out = await chat([{ role: 'system', content: sys }, { role: 'user', content: rows.join('\n') || briefText || 'ничего не найдено' }], { temperature: 0.6, maxTokens: 450, timeout: 25000 });
     return out.slice(0, 1500);
-  } catch (e) { console.error('[deepseek] summarize:', e.message); return ''; }
+  } catch (e) { console.error('[llm] summarize:', e.message); return ''; }
 }
 
 module.exports = { chat, parseIntent, summarize, available, key };
