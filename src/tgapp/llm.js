@@ -17,7 +17,7 @@ function providers() {
   const d = key();
   if (d) out.push({ name: 'deepseek', key: d, kind: 'openai', base: DEFAULTS.base, model: DEFAULTS.model });
   const g = geminiKey();
-  if (g) out.push({ name: 'gemini', key: g, kind: 'gemini', models: String(process.env.GEMINI_LLM_MODEL || 'gemini-3.1-flash-lite,gemini-flash-lite-latest,gemini-3.1-flash-lite-preview').split(',').map(x => x.trim()).filter(Boolean) });
+  if (g) out.push({ name: 'gemini', key: g, kind: 'gemini', models: String(process.env.GEMINI_LLM_MODEL || 'gemini-3.1-flash-lite,gemini-3.5-flash-lite,gemini-2.5-flash-lite,gemini-3-flash-preview,gemini-flash-lite-latest,gemini-2.5-flash').split(',').map(x => x.trim()).filter(Boolean) });
   return out;
 }
 function available() { return providers().length > 0; }
