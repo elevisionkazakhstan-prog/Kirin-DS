@@ -116,6 +116,14 @@ app.post('/api/messages', needUser(), async (req, res) => {
   }
   res.json(out);
 });
+app.post('/api/llm/test', needUser(), async (req, res) => {
+  try {
+    const llm = require('./llm');
+    if (!llm.available()) return res.status(400).json({ error: 'Ключ LLM не задан' });
+    const text = await llm.chat([{ role: 'user', content: 'Ответь одним словом: работает' }], { maxTokens: 200, timeout: 40000 });
+    res.json({ ok: true, text });
+  } catch (e) { res.status(500).json({ error: e.message || String(e) }); }
+});
 app.get('/api/search/:id', needUser(), (req, res) => {
   const s = store.getSearch(req.params.id);
   if (!s || s.user_id !== req.tgUser.user_id) return res.status(404).json({ error: 'Поиск не найден' });

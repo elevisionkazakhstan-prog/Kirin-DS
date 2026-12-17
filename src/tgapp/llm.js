@@ -15,36 +15,60 @@ function geminiKey() {
 function providers() {
   const out = [];
   const d = key();
-  if (d) out.push({ name: 'deepseek', key: d, base: DEFAULTS.base, model: DEFAULTS.model });
+  if (d) out.push({ name: 'deepseek', key: d, kind: 'openai', base: DEFAULTS.base, model: DEFAULTS.model });
   const g = geminiKey();
-  if (g) out.push({ name: 'gemini', key: g, base: process.env.GEMINI_OPENAI_BASE || 'https://generativelanguage.googleapis.com/v1beta/openai', model: process.env.GEMINI_LLM_MODEL || 'gemini-3.8-flash' });
+  if (g) out.push({ name: 'gemini', key: g, kind: 'gemini', models: String(process.env.GEMINI_LLM_MODEL || 'gemini-3.8-flash,gemini-3.5-flash,gemini-2.5-flash,gemini-flash-latest').split(',').map(x => x.trim()).filter(Boolean) });
   return out;
 }
 function available() { return providers().length > 0; }
 let lastProvider = 'deepseek';
 
+async function callOpenAI(p, messages, opts) {
+  const r = await fetch(p.base.replace(/\/$/, '') + '/chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + p.key },
+    body: JSON.stringify({ model: opts.model && p.name === 'deepseek' ? opts.model : (p.model || 'deepseek-chat'), messages, temperature: opts.temperature ?? 0.4, max_tokens: opts.maxTokens || 700, stream: false }),
+    signal: AbortSignal.timeout(opts.timeout || 30000),
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error('DeepSeek: ' + ((d.error && d.error.message) || r.status));
+  const out = d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content || '';
+  return String(out).replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+}
+
+async function callGemini(p, messages, opts) {
+  const sys = messages.filter(m => m.role === 'system').map(m => m.content).join('\n');
+  const contents = messages.filter(m => m.role !== 'system').map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: String(m.content || '') }] }));
+  let lastErr;
+  for (const model of p.models) {
+    try {
+      const body = { contents, generationConfig: { temperature: opts.temperature ?? 0.4, maxOutputTokens: opts.maxTokens || 700 } };
+      if (sys) body.systemInstruction = { parts: [{ text: sys }] };
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': p.key },
+        body: JSON.stringify(body), signal: AbortSignal.timeout(opts.timeout || 30000),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) { lastErr = new Error('Gemini ' + model + ': ' + ((d.error && d.error.message) || r.status)); continue; }
+      const c = (d.candidates || [])[0];
+      const out = ((c && c.content && c.content.parts) || []).map(x => x.text || '').join('').trim();
+      if (!out) { lastErr = new Error('Gemini ' + model + ': пустой ответ'); continue; }
+      return out.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+    } catch (e) { lastErr = new Error('Gemini ' + model + ': ' + e.message); }
+  }
+  throw lastErr || new Error('Gemini недоступен');
+}
+
 async function chat(messages, opts = {}) {
   const list = providers();
   if (!list.length) throw new Error('LLM не настроен: добавьте DEEPSEEK_API_KEY или GEMINI_API_KEY');
   let lastErr;
-  let provider = null;
   for (const p of list) {
     try {
-      const r = await fetch(p.base.replace(/\/$/, '') + '/chat/completions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + p.key },
-        body: JSON.stringify({ model: opts.model && p.name === 'deepseek' ? opts.model : p.model, messages, temperature: opts.temperature ?? 0.4, max_tokens: opts.maxTokens || 700, stream: false }),
-        signal: AbortSignal.timeout(opts.timeout || 30000),
-      });
-      const d = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error((p.name === 'deepseek' ? 'DeepSeek: ' : 'Gemini: ') + ((d.error && d.error.message) || r.status));
-      const out = d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content || '';
-      const text = String(out).replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
-      if (!text) throw new Error(p.name + ': пустой ответ');
-      provider = p; return text;
+      const text = p.kind === 'gemini' ? await callGemini(p, messages, opts) : await callOpenAI(p, messages, opts);
+      if (text) { lastProvider = p.name; return text; }
     } catch (e) { lastErr = e; console.error('[llm:' + p.name + ']', e.message); }
   }
-  if (provider) lastProvider = provider.name;
   throw lastErr || new Error('LLM недоступен');
 }
 
