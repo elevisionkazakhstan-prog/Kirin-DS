@@ -17,7 +17,7 @@ function providers() {
   const d = key();
   if (d) out.push({ name: 'deepseek', key: d, kind: 'openai', base: DEFAULTS.base, model: DEFAULTS.model });
   const g = geminiKey();
-  if (g) out.push({ name: 'gemini', key: g, kind: 'gemini', models: String(process.env.GEMINI_LLM_MODEL || 'gemini-3.8-flash,gemini-3.5-flash,gemini-2.5-flash,gemini-flash-latest').split(',').map(x => x.trim()).filter(Boolean) });
+  if (g) out.push({ name: 'gemini', key: g, kind: 'gemini', models: String(process.env.GEMINI_LLM_MODEL || 'gemini-3.1-flash-lite,gemini-2.5-flash-lite,gemini-3.5-flash-lite,gemini-flash-lite-latest,gemini-3.5-flash').split(',').map(x => x.trim()).filter(Boolean) });
   return out;
 }
 function available() { return providers().length > 0; }
@@ -29,7 +29,7 @@ async function callOpenAI(p, messages, opts) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + p.key },
     body: JSON.stringify({ model: opts.model && p.name === 'deepseek' ? opts.model : (p.model || 'deepseek-chat'), messages, temperature: opts.temperature ?? 0.4, max_tokens: opts.maxTokens || 700, stream: false }),
-    signal: AbortSignal.timeout(opts.timeout || 30000),
+    signal: AbortSignal.timeout(opts.timeout || 45000),
   });
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error('DeepSeek: ' + ((d.error && d.error.message) || r.status));
@@ -47,7 +47,7 @@ async function callGemini(p, messages, opts) {
       if (sys) body.systemInstruction = { parts: [{ text: sys }] };
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
         method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': p.key },
-        body: JSON.stringify(body), signal: AbortSignal.timeout(opts.timeout || 30000),
+        body: JSON.stringify(body), signal: AbortSignal.timeout(opts.timeout || 45000),
       });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) { lastErr = new Error('Gemini ' + model + ': ' + ((d.error && d.error.message) || r.status)); lastRaw = (lastRaw ? lastRaw + ' | ' : '') + model + ': HTTP ' + r.status + ' ' + String((d.error && d.error.message) || '').slice(0, 80); continue; }
