@@ -93,7 +93,7 @@ function createSearch({ userId, sessionId, kind, query, params }) {
     .run(id, userId, sessionId || null, kind, query, JSON.stringify(params || {}), 'running', JSON.stringify({ stage: 'Начинаю поиск', done: 0, total: 0 }));
   return id;
 }
-function progress(id, upd) { const s = getSearch(id); if (!s) return; db.prepare('UPDATE tg_searches SET progress=? WHERE id=?').run(JSON.stringify({ ...(JSON.parse(s.progress || '{}')), ...upd }), id); }
+function progress(id, upd) { const s = getSearch(id); if (!s) return; db.prepare('UPDATE tg_searches SET progress=? WHERE id=?').run(JSON.stringify({ ...(typeof s.progress === 'string' ? JSON.parse(s.progress || '{}') : (s.progress || {})), ...upd }), id); }
 function finishSearch(id, { status, result, error }) {
   db.prepare('UPDATE tg_searches SET status=?, result=?, error=?, finished_at=? WHERE id=?').run(status, result ? JSON.stringify(result) : null, error || null, now(), id);
 }
