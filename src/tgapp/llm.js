@@ -22,6 +22,7 @@ function providers() {
 }
 function available() { return providers().length > 0; }
 let lastProvider = 'deepseek';
+let lastRaw = '';
 
 async function callOpenAI(p, messages, opts) {
   const r = await fetch(p.base.replace(/\/$/, '') + '/chat/completions', {
@@ -93,6 +94,7 @@ async function parseIntent(text, ruleIntent) {
 Запрос пользователя: ${JSON.stringify(String(text || '').slice(0, 500))}`;
   try {
     const raw = await chat([{ role: 'system', content: sys }, { role: 'user', content: String(text || '') }], { temperature: 0.1, maxTokens: 300, timeout: 20000 });
+    lastRaw = raw;
     const m = raw.match(/\{[\s\S]*\}/);
     if (!m) return null;
     const j = JSON.parse(m[0]);
@@ -127,4 +129,4 @@ async function summarize(result, intent, briefText) {
   } catch (e) { console.error('[llm] summarize:', e.message); return ''; }
 }
 
-module.exports = { chat, parseIntent, summarize, available, key };
+module.exports = { chat, parseIntent, summarize, available, key, lastRaw: () => lastRaw };

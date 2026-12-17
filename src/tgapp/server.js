@@ -122,7 +122,7 @@ app.post('/api/llm/parse', needUser(), async (req, res) => {
   let rule = null; try { rule = intentLib.parse(text); } catch (e) { rule = { error: e.message }; }
   let smart = null, err = null;
   try { smart = await require('./llm').parseIntent(text, rule); } catch (e) { err = e.message; }
-  res.json({ rule, smart, err });
+  res.json({ rule, smart, err, raw: (require('./llm').lastRaw() || '').slice(0, 1200) });
 });
 app.post('/api/llm/test', needUser(), async (req, res) => {
   try {
