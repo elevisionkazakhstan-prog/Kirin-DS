@@ -8,7 +8,7 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const GH_ORG = process.env.GH_ORG || 'elevisionkazakhstan-prog';
-const REPO = process.env.REPO_NAME || 'elevision-lpr';
+const REPO = process.env.REPO_NAME || 'Kirin-DS';
 const SERVICE_NAME = process.env.SERVICE_NAME || 'elevision-lpr';
 const BOT_USERNAME = process.env.BOT_USERNAME || process.env.TG_BOT_USERNAME || 'ElevisionLPRbot';
 const OWNER_TG_ID = process.env.OWNER_TG_ID || '399824123';
@@ -36,12 +36,8 @@ async function main() {
   let repo;
   try { repo = await gh('GET', `/repos/${GH_ORG}/${REPO}`); console.log('GitHub repo есть:', repo.html_url); }
   catch { repo = await gh('POST', `/orgs/${GH_ORG}/repos`, { name: REPO, private: true, auto_init: false }).catch(() => gh('POST', '/user/repos', { name: REPO, private: true })); console.log('GitHub repo создан:', repo.html_url); }
-  // 2. push
-  const remote = `https://x-access-token:${process.env.GH_TOKEN}@github.com/${GH_ORG}/${REPO}.git`;
-  try { execFileSync('git', ['remote', 'remove', 'origin'], { cwd: ROOT, stdio: 'ignore' }); } catch {}
-  execFileSync('git', ['remote', 'add', 'origin', remote], { cwd: ROOT, stdio: 'inherit' });
-  execFileSync('git', ['branch', '-M', 'main'], { cwd: ROOT, stdio: 'inherit' });
-  execFileSync('git', ['push', '-u', 'origin', 'main'], { cwd: ROOT, stdio: 'inherit' });
+  // 2. push через GitHub API (git-протокол может быть недоступен из VM)
+  execFileSync('node', ['scripts/push-api.js'], { cwd: ROOT, stdio: 'inherit' });
   console.log('Код залит на GitHub');
 
   // 3. Render service
