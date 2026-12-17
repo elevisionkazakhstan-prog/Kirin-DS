@@ -116,6 +116,16 @@ app.post('/api/messages', needUser(), async (req, res) => {
   }
   res.json(out);
 });
+app.get('/api/llm/models', needUser(), async (req, res) => {
+  try {
+    const key = require('./llm').key();
+    const gk = require('./creds').get('gemini_key');
+    if (!gk) return res.json({ models: [] });
+    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=100', { headers: { 'x-goog-api-key': gk }, signal: AbortSignal.timeout(20000) });
+    const d = await r.json();
+    res.json({ models: (d.models || []).map(m => m.name.replace('models/', '')).filter(n => /flash|pro|lite/.test(n)) });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
 app.post('/api/llm/parse', needUser(), async (req, res) => {
   const text = String(req.body.text || '');
   const intentLib = require('./intent');

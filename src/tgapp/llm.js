@@ -50,13 +50,13 @@ async function callGemini(p, messages, opts) {
         body: JSON.stringify(body), signal: AbortSignal.timeout(opts.timeout || 30000),
       });
       const d = await r.json().catch(() => ({}));
-      if (!r.ok) { lastErr = new Error('Gemini ' + model + ': ' + ((d.error && d.error.message) || r.status)); continue; }
+      if (!r.ok) { lastErr = new Error('Gemini ' + model + ': ' + ((d.error && d.error.message) || r.status)); lastRaw = (lastRaw ? lastRaw + ' | ' : '') + model + ': HTTP ' + r.status + ' ' + String((d.error && d.error.message) || '').slice(0, 80); continue; }
       const c = (d.candidates || [])[0];
       const parts = (c && c.content && c.content.parts) || [];
       const out = (parts.filter(x => !x.thought).map(x => x.text || '').join('') || parts.map(x => x.text || '').join('')).trim();
-      if (!out) { lastErr = new Error('Gemini ' + model + ': пустой ответ'); continue; }
+      if (!out) { lastErr = new Error('пустой ответ'); lastRaw = (lastRaw ? lastRaw + ' | ' : '') + model + ': пустой ответ'; continue; }
       return out.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
-    } catch (e) { lastErr = new Error('Gemini ' + model + ': ' + e.message); }
+    } catch (e) { lastErr = new Error('Gemini ' + model + ': ' + e.message); lastRaw = (lastRaw ? lastRaw + ' | ' : '') + model + ': ' + e.message; }
   }
   throw lastErr || new Error('Gemini недоступен');
 }
@@ -67,9 +67,10 @@ async function chat(messages, opts = {}) {
   let lastErr;
   for (const p of list) {
     try {
+      lastRaw = '';
       const text = p.kind === 'gemini' ? await callGemini(p, messages, opts) : await callOpenAI(p, messages, opts);
       if (text) { lastProvider = p.name; return text; }
-    } catch (e) { lastErr = e; lastRaw = 'ERR ' + p.name + ': ' + e.message; console.error('[llm:' + p.name + ']', e.message); }
+    } catch (e) { lastErr = e; lastRaw = (lastRaw ? lastRaw + ' | ' : '') + p.name + ': ' + e.message; console.error('[llm:' + p.name + ']', e.message); }
   }
   throw lastErr || new Error('LLM недоступен: ' + lastRaw);
 }
