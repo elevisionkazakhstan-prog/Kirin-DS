@@ -42,7 +42,7 @@ async function callGemini(p, messages, opts) {
   let lastErr;
   for (const model of p.models) {
     try {
-      const body = { contents, generationConfig: { temperature: opts.temperature ?? 0.4, maxOutputTokens: opts.maxTokens || 700 } };
+      const body = { contents, generationConfig: { temperature: opts.temperature ?? 0.4, maxOutputTokens: Math.max(2048, (opts.maxTokens || 700) * 3), thinkingConfig: { thinkingBudget: 0 } } };
       if (sys) body.systemInstruction = { parts: [{ text: sys }] };
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
         method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': p.key },
@@ -51,7 +51,8 @@ async function callGemini(p, messages, opts) {
       const d = await r.json().catch(() => ({}));
       if (!r.ok) { lastErr = new Error('Gemini ' + model + ': ' + ((d.error && d.error.message) || r.status)); continue; }
       const c = (d.candidates || [])[0];
-      const out = ((c && c.content && c.content.parts) || []).map(x => x.text || '').join('').trim();
+      const parts = (c && c.content && c.content.parts) || [];
+      const out = (parts.filter(x => !x.thought).map(x => x.text || '').join('') || parts.map(x => x.text || '').join('')).trim();
       if (!out) { lastErr = new Error('Gemini ' + model + ': пустой ответ'); continue; }
       return out.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
     } catch (e) { lastErr = new Error('Gemini ' + model + ': ' + e.message); }
