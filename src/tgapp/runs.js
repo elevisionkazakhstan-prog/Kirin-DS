@@ -55,6 +55,7 @@ async function runSearch(searchId, intentRule) {
     store.finishSearch(searchId, { status: 'done', result });
     return result;
   } catch (e) {
+    console.error('[search] error', e && e.stack || e);
     store.finishSearch(searchId, { status: 'error', error: e.message || String(e) });
     return null;
   }
