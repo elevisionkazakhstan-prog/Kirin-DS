@@ -79,8 +79,8 @@ async function handleUpdate(u) {
     let note = '';
     if (/^inv_/.test(payload)) {
       const ok = store.useInvite(payload.replace(/^inv_/, ''), from.id);
-      if (ok) { store.setStatus(from.id, 'active'); note = 'Код принят — доступ открыт.\n'; }
-      else note = 'Код уже использован. Попросите новое приглашение.\n';
+      if (ok) { store.setStatus(from.id, 'active'); urow.status = 'active'; note = 'Код принят — доступ открыт ✅\n'; }
+      else note = 'Код не найден или уже использован. Попросите новое приглашение.\n';
     }
     if (urow.status === 'pending') note += 'Доступ ещё не открыт. Введите код из приглашения.\n';
     await send(chatId, `${note}Здравствуйте, ${from.first_name || 'добрый день'}! 👋\n\nЯ помогу найти людей компаний: пришлите ссылку на сайт компании — найду всех её людей (ФИО, должность, контакты). Можно и название компании, человека или нишу. Можно записать голосовое или прислать фото/скриншот.\n\n${isOwner ? 'Пригласить сотрудников: команда /invite\n' : ''}Полный интерфейс — в приложении.`, {

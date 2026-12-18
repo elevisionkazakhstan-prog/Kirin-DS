@@ -63,7 +63,8 @@ function invite(createdBy, note) {
 }
 function useInvite(code, userId) {
   const row = db.prepare('SELECT * FROM tg_invites WHERE code = ?').get(code);
-  if (!row || row.used_by) return false;
+  if (!row) return false;
+  if (row.used_by) return Number(row.used_by) === Number(userId);
   db.prepare('UPDATE tg_invites SET used_by=?, used_at=? WHERE code=?').run(userId, now(), code);
   return true;
 }
