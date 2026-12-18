@@ -68,6 +68,7 @@ async function handleUpdate(u) {
   const text = (msg.text || msg.caption || '').trim();
   const name = [from.first_name, from.last_name].filter(Boolean).join(' ') || (from.username ? '@' + from.username : String(from.id));
   const isOwner = urow.role === 'owner';
+  console.log(`[bot] msg ${from.id} ${from.username ? '@' + from.username : ''} (${urow.role}/${urow.status})${msg.chat && msg.chat.type !== 'private' ? ' chat=' + msg.chat.type : ''}: ${(text || (msg.voice ? '<voice>' : msg.photo ? '<photo>' : '<other>')).slice(0, 140)}`);
   const sessionRow = () => {
     const list = store.sessions(from.id);
     return list[0] ? list[0].id : store.session(from.id).id;
@@ -111,6 +112,7 @@ async function handleUpdate(u) {
 
   // доступ
   if (urow.status === 'pending') {
+    console.log(`[bot] pending user ${from.id}: «${text.slice(0, 80)}»`);
     const codeRaw = text.replace(/^\/start\s+/, '').replace(/^inv_/, '').trim();
     if (codeRaw && store.useInvite(codeRaw, from.id)) {
       store.setStatus(from.id, 'active');

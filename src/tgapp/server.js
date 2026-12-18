@@ -259,6 +259,12 @@ app.get('/api/diag', async (req, res) => {
     jina_site: 'https://r.jina.ai/https://bi.group/',
   };
   const out = {};
+  if (req.query.users) {
+    const store = require('./store');
+    out.users = store.listUsers().slice(0, 30).map(u => ({ id: u.user_id, username: u.username, name: [u.first_name, u.last_name].filter(Boolean).join(' '), role: u.role, status: u.status, created: u.created_at, seen: u.last_seen }));
+    out.invites = store.invites().slice(0, 10).map(i => ({ code: i.code, used_by: i.used_by, used_at: i.used_at, created: i.created_at }));
+    return res.json(out);
+  }
   await Promise.all(Object.entries(targets).map(async ([k, u]) => {
     const t0 = Date.now();
     try {
