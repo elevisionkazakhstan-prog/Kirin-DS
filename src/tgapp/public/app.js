@@ -180,6 +180,7 @@
     }
     const result = s.result || {};
     const contacts = result.contacts || [];
+    state.allContacts = contacts;
     const meta = result.meta || {};
     const phones = contacts.filter(c => c.phone).length;
     const emails = contacts.filter(c => c.email).length;
@@ -188,7 +189,7 @@
     }
     const visible = contacts.slice(0, contactLimit());
     const items = visible.map((c, i) => contactHtml(c, i)).join('');
-    return `<div class="result-head"><div class="row" style="gap:6px"><span class="badge ok">${contacts.length} контактов</span><span class="badge">📞 ${phones}</span><span class="badge">✉ ${emails}</span></div>
+    return `<div class="result-head"><div class="row" style="gap:6px"><span class="badge ok">${contacts.length} контактов</span><span class="badge">📞 ${phones}</span><span class="badge">✉ ${emails}</span>${contacts.filter(c => c.void_prompt).length ? `<span class="badge">🔎 Void: ${contacts.filter(c => c.void_prompt).length}</span>` : ''}</div>
       <button class="btn subtle sm" id="selectAllBtn">${state.selected.size === contacts.length && contacts.length ? 'Снять' : 'Выбрать все'}</button></div>
       <div class="card">${items}
         ${contacts.length > visible.length ? `<div class="center" style="margin-top:10px"><button class="btn subtle sm" id="moreBtn">Показать ещё ${Math.min(20, contacts.length - visible.length)}</button></div>` : ''}
@@ -213,6 +214,7 @@
           ${c.email ? `<span class="em"><a href="mailto:${esc(c.email)}">${esc(c.email)}</a></span>` : ''}
           ${c.source ? `<span class="muted small">${esc(c.source)}</span>` : ''}
         </div>
+        ${c.void_prompt ? `<button class="btn ghost sm void-one" data-i="${i}">🔎 Запрос в Void</button>` : ''}
       </div>
     </div>`;
   }
@@ -233,6 +235,14 @@
     const xlsx = $('#btnXlsx'); if (xlsx) xlsx.onclick = () => downloadExport('xlsx');
     const txt = $('#btnTxt'); if (txt) txt.onclick = () => downloadExport('txt');
     const mail = $('#btnMail'); if (mail) mail.onclick = () => openMailSheet();
+    document.querySelectorAll('.void-one').forEach(b => b.onclick = async () => {
+      const c = (state.allContacts || [])[Number(b.dataset.i)]; if (!c || !c.void_prompt) return;
+      try { await navigator.clipboard.writeText(c.void_prompt); } catch (e) {
+        const ta = document.createElement('textarea'); ta.value = c.void_prompt; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (x) {} ta.remove();
+      }
+      toast('Запрос скопирован. Вставьте его в @Voidtebot, а ссылку на отчёт пришлите в чат бота', 4000);
+      try { if (tg && tg.openTelegramLink) tg.openTelegramLink('https://t.me/Voidtebot'); else window.open('https://t.me/Voidtebot', '_blank'); } catch (e) {}
+    });
   }
   async function downloadExport(fmt) {
     const s = state.search; if (!s) return;

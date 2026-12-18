@@ -3,7 +3,7 @@
 const zlib = require('zlib');
 
 const COLS = [
-  ['company', 'Компания'], ['name', 'Имя'], ['position', 'Должность'], ['role', 'Роль'],
+  ['company', 'Компания'], ['name', 'Имя'], ['position', 'Должность'], ['role', 'Роль'], ['void_prompt', 'Запрос для Void'],
   ['phone', 'Телефон'], ['email', 'Email'], ['type', 'Тип контакта'], ['status', 'Статус'],
   ['source', 'Источник'], ['confidence', 'Уверенность'], ['website', 'Сайт'],
 ];
@@ -18,10 +18,11 @@ function txt(contacts, ids, title) {
   const rows = rowsOf(contacts, ids);
   const lines = [title || 'Контакты Elevision', `Выгружено: ${new Date().toLocaleString('ru-RU')}`, `Всего: ${rows.length}`, ''];
   rows.forEach((r, i) => {
-    const [company, name, position, role, phone, email, type, status, source] = r;
+    const [company, name, position, role, voidPrompt, phone, email, type, status, source] = r;
     lines.push(`${i + 1}. ${name || '(имя не указано)'}${position ? ' — ' + position : ''}`);
     if (company) lines.push(`   Компания: ${company}`);
     if (role) lines.push(`   Роль: ${role}`);
+    if (voidPrompt) lines.push(`   Запрос для @Voidtebot: ${voidPrompt.replace(/\n+/g, ' | ')}`);
     if (phone) lines.push(`   Телефон: ${phone}${type ? ' (' + type + ')' : ''}`);
     if (email) lines.push(`   Email: ${email}`);
     if (status) lines.push(`   Статус: ${status}`);

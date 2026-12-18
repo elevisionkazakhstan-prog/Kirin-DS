@@ -4,6 +4,7 @@
 const core = require('./core');
 const emailMod = require('./email');
 const linkedinMod = require('./linkedin');
+const instagramMod = require('./instagram');
 
 const NAME_SRC = '[А-ЯЁӘҒҚҢӨҰҮҺІ][а-яёәғқңөұүһі]+(?:-[А-ЯЁ][а-яё]+)?';
 const FULL_RE = new RegExp(`(?<!\\p{L})(${NAME_SRC})\\s+(${NAME_SRC})(?:\\s+(${NAME_SRC}))?(?!\\p{L})`, 'gu');
@@ -496,9 +497,33 @@ function csv(companies, opts) {
 }
 
 // Полная цепочка по компании (то, что вызывается после сбора компании)
-async function research(http, c, { niche, area, maxPages = 18, maxArticles = 3, doNews = true, doHh = true, doTg = true, doLinkedin = true, linkedinKeys = {}, maxLinkedinQueries = 3, verifyEmail = false, timeout } = {}) {
+async function research(http, c, { niche, area, maxPages = 18, maxArticles = 3, doNews = true, doHh = true, doTg = true, doLinkedin = true, doInstagram = true, linkedinKeys = {}, maxLinkedinQueries = 3, verifyEmail = false, timeout } = {}) {
   const log = {};
   log.site = await deepSite(http, c, { maxPages, timeout });
+  if (doInstagram && c.instagram) {
+    try {
+      const prof = await instagramMod.getProfile(c.instagram);
+      if (prof) {
+        log.instagram = { username: prof.username, followers: prof.followers, email: prof.email, phone: prof.phone };
+        if (prof.email && !c.emails.includes(prof.email)) c.emails.push(prof.email);
+        if (prof.phone) {
+          const n = core.normalize(prof.phone);
+          if (n && !c.phones.some(x => core.normalize(x.number) === n)) c.phones.push({ number: n, kind: 'mobile' });
+        }
+        if (prof.website && !(c.social || []).includes(prof.website)) (c.social = c.social || []).push(prof.website);
+        const fl = await instagramMod.followers(prof.id, 24).catch(() => []);
+        for (const u of fl) {
+          if (!u.full_name || !looksPersonName(u.full_name)) continue;
+          mergePerson(c, {
+            name: u.full_name, position: 'подписчик Instagram компании (должность уточнить)', role: 'other',
+            instagram: 'https://instagram.com/' + u.username, source: 'https://instagram.com/' + prof.username,
+            found_via: 'instagram', confidence: 1,
+          });
+          if (c.people.length > 60) break;
+        }
+      }
+    } catch (e) { log.instagram = { error: e.message }; }
+  }
   if (doTg && log.site.tg?.length) {
     log.tg = [];
     for (const nm of log.site.tg.slice(0, 2)) log.tg.push(await telegramChannel(http, nm, c, { timeout }));

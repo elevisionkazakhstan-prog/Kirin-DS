@@ -123,14 +123,18 @@ function companyContacts(c) {
   const out = [];
   const people = (c.people || []).filter(p => lpr._looksPersonName(p.name) && p.position);
   people.sort((a, b) => ((b.phone ? 4 : 0) + (b.email ? 2 : 0) + (b.confidence || 0)) - ((a.phone ? 4 : 0) + (a.email ? 2 : 0) + (a.confidence || 0)));
-  for (const p of people.slice(0, 5)) {
-    if (!p.phone && !p.email && !p.email_guess) continue;
-    out.push({
+  for (const p of people.slice(0, 8)) {
+    const hasDirect = !!(p.phone || p.email);
+    const ip = {
       company: c.name, website: c.website || '', name: p.name, position: p.position || '', role: core.ROLE_LABELS[p.role] || p.role || '',
       phone: p.phone ? pretty(p.phone) : '', email: p.email || p.email_guess || '', email_guess: !!p.email_guess && !p.email,
       type: p.contact_type || (p.phone ? 'рабочий мобильный' : p.email || p.email_guess ? 'рабочий email' : ''),
-      source: p.source || c.website || '', confidence: p.confidence || 1, status: p.status || '', kind: 'lpr',
-    });
+      source: p.source || c.website || '', confidence: p.confidence || 1,
+      status: hasDirect ? (p.status || 'готов для бота') : 'нужен Void (проверить телефон/почту)', kind: 'lpr',
+      instagram: p.instagram || '', linkedin: p.linkedin || '',
+    };
+    if (!hasDirect) { try { ip.void_prompt = lpr.voidPrompt(p, c); } catch { /* */ } }
+    out.push(ip);
   }
   // общий телефон компании, если личных номеров мало
   if (!out.some(x => x.phone)) {
@@ -153,7 +157,8 @@ async function researchCompany(h, name, city, onProgress, hint) {
     await net.profileSite(h, c, 4);
     onProgress(`Изучаю сайт ${new URL(c.website).host}`);
     const hhArea = city && /астан/i.test(city) ? 'astana' : 'almaty';
-    await lpr.research(h, c, { area: hhArea, maxPages: 8, maxArticles: 0, doNews: false, doHh: false, doTg: false, doLinkedin: false, linkedinKeys: {}, maxLinkedinQueries: 0, timeout: 9000 });
+    const lk = keys(); const hasLi = true;
+    await lpr.research(h, c, { area: hhArea, maxPages: 8, maxArticles: 0, doNews: false, doHh: true, doTg: false, doLinkedin: hasLi, linkedinKeys: lk, maxLinkedinQueries: 2, timeout: 9000 });
   } catch (e) { c.notes.push('ошибка: ' + e.message); }
   return { company: c, contacts: companyContacts(c), hint };
 }

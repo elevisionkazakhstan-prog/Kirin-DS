@@ -126,6 +126,11 @@ function brief(result, limit = 12) {
     if (x.email) lines.push(`   ✉️ ${x.email}`);
   });
   if (c.length > limit) lines.push(`…и ещё ${c.length - limit}. Полный список — в приложении.`);
+  const need = c.filter(x => x.void_prompt);
+  if (need.length) {
+    lines.push('', `🔎 Без прямого контакта: ${need.length}. Пробейте через @Voidtebot — скопируйте запрос:`, need[0].void_prompt);
+    if (need.length > 1) lines.push(`…запросы для остальных (${need.length - 1}) — в приложении кнопкой «Запрос для Void».`);
+  }
   return lines.join('\n');
 }
 
