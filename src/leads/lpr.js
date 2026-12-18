@@ -512,9 +512,11 @@ function csv(companies, opts) {
 async function research(http, c, { niche, area, maxPages = 18, maxArticles = 3, doNews = true, doHh = true, doTg = true, doLinkedin = true, doInstagram = true, linkedinKeys = {}, maxLinkedinQueries = 3, verifyEmail = false, timeout } = {}) {
   const log = {};
   log.site = await deepSite(http, c, { maxPages, timeout });
+  let igInfo = null;
   if (doInstagram && c.instagram) {
     try {
       const prof = await instagramMod.getProfile(c.instagram);
+      igInfo = { username: c.instagram, found: !!prof };
       if (prof) {
         log.instagram = { username: prof.username, followers: prof.followers, email: prof.email, phone: prof.phone };
         if (prof.email && !c.emails.includes(prof.email)) c.emails.push(prof.email);
@@ -534,7 +536,7 @@ async function research(http, c, { niche, area, maxPages = 18, maxArticles = 3, 
           if (c.people.length > 60) break;
         }
       }
-    } catch (e) { log.instagram = { error: e.message }; }
+    } catch (e) { log.instagram = { error: e.message }; igInfo = { username: c.instagram, error: e.message }; }
   }
   if (doTg && log.site.tg?.length) {
     log.tg = [];
@@ -562,6 +564,7 @@ async function research(http, c, { niche, area, maxPages = 18, maxArticles = 3, 
     found_names: names.length, found_with_mobile: names.filter(p => p.phone).length,
     found_with_email: names.filter(p => p.email).length, found_email_guess: names.filter(p => p.email_guess && !p.email && !p.phone).length,
     void_queue: names.filter(p => !p.phone && !p.email && !p.email_guess).length,
+    ig_handle: c.instagram || '', ig_found: !!(igInfo && igInfo.found), ig_followers: igInfo ? (igInfo.followers || 0) : 0, ig_error: (igInfo && igInfo.error) || '',
   };
   return c.lpr_log;
 }

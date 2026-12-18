@@ -230,6 +230,42 @@ app.post('/api/invites', needUser('owner'), (req, res) => {
   res.json({ code, link, note: req.body.note || '' });
 });
 
+
+// Диагностика сети с сервера (какие поисковики доступны из Render)
+app.get('/api/diag', async (req, res) => {
+  if (req.query.k !== (process.env.DIAG_KEY || 'elvision-diag-2026')) return res.status(403).json({ error: 'key' });
+  const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
+  const targets = {
+    google: 'https://www.google.com/search?q=BI+Group+linkedin',
+    bing_rss: 'https://www.bing.com/search?q=BI+Group+linkedin&format=rss',
+    ddg_html: 'https://html.duckduckgo.com/html/?q=BI+Group+linkedin',
+    ddg_lite: 'https://lite.duckduckgo.com/lite/?q=BI+Group+linkedin',
+    brave: 'https://search.brave.com/search?q=BI+Group+linkedin',
+    mojeek: 'https://www.mojeek.com/search?q=BI+Group+linkedin',
+    yandex: 'https://yandex.kz/search/?text=BI+Group+linkedin',
+    searx: 'https://searx.be/search?q=BI+Group+linkedin&format=json',
+    searx_html: 'https://searx.be/search?q=BI+Group+linkedin',
+    yahoo: 'https://search.yahoo.com/search?p=BI+Group+linkedin',
+    startpage: 'https://www.startpage.com/sp/search?query=BI+Group+linkedin',
+    linkedin: 'https://www.linkedin.com/in/',
+    instagram_api: 'https://www.instagram.com/api/v1/users/web_profile_info/?username=instagram',
+    instagram_www: 'https://www.instagram.com/instagram/',
+    site_bigroup: 'https://bi.group/',
+    hh: 'https://hh.kz/',
+    archive: 'https://web.archive.org/',
+  };
+  const out = {};
+  await Promise.all(Object.entries(targets).map(async ([k, u]) => {
+    const t0 = Date.now();
+    try {
+      const r = await fetch(u, { headers: { 'User-Agent': UA, 'x-ig-app-id': '936619743392459', Accept: '*/*' }, signal: AbortSignal.timeout(15000), redirect: 'follow' });
+      const text = await r.text();
+      out[k] = { status: r.status, len: text.length, ms: Date.now() - t0, li: (text.match(/linkedin\.com\/in\//g) || []).length, title: ((text.match(/<title[^>]*>([^<]*)/i) || [])[1] || '').slice(0, 60) };
+    } catch (e) { out[k] = { error: e.message.slice(0, 80), ms: Date.now() - t0 }; }
+  }));
+  res.json(out);
+});
+
 // ---------- Статика Mini App
 const pub = path.join(__dirname, 'public');
 app.use('/tgapp', express.static(pub, { maxAge: '1h' }));
