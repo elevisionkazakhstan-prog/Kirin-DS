@@ -112,5 +112,10 @@ function saveMailing(row) {
   return r.lastInsertRowid;
 }
 const mailings = userId => db.prepare('SELECT * FROM tg_mailings WHERE user_id = ? ORDER BY id DESC LIMIT 20').all(userId);
+// поиски, которые остались «running» после перезапуска сервиса
+function runningSearches(minutes = 30) {
+  return db.prepare("SELECT * FROM tg_searches WHERE status = 'running' AND created_at >= datetime('now', ?) ORDER BY created_at").all('-' + Number(minutes) + ' minutes')
+    .map(s => ({ ...s, params: s.params ? JSON.parse(s.params) : {}, progress: s.progress ? JSON.parse(s.progress) : {} }));
+}
 
-module.exports = { user, getUser, setStatus, setRole, listUsers, invite, useInvite, invites, session, sessions, patchSession, messages, addMessage, createSearch, progress, finishSearch, getSearch, searches, saveMailing, mailings, uid, now, bool };
+module.exports = { user, getUser, setStatus, setRole, listUsers, invite, useInvite, invites, session, sessions, patchSession, messages, addMessage, createSearch, progress, finishSearch, getSearch, searches, saveMailing, mailings, runningSearches, uid, now, bool };

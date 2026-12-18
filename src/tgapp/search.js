@@ -166,6 +166,21 @@ function nameFromHtml(html, domain) {
     .filter(s => s.length >= 3 && s.length <= 60 && !bad.test(s) && !/\.(kz|com|ru|net|org)$/i.test(s));
   return parts[0] || domain;
 }
+
+// Не ждём бесконечно: у поиска людей по компании есть общий бюджет времени.
+// Что успели собрать — то и отдаём, остальное дособерём в следующий раз.
+const RESEARCH_BUDGET_MS = Number(process.env.RESEARCH_BUDGET_MS || 80000);
+async function researchWithin(http, c, opts, budget = RESEARCH_BUDGET_MS) {
+  const p = lpr.research(http, c, opts);
+  p.catch(() => {});
+  let timer;
+  const timeout = new Promise(res => { timer = setTimeout(() => res('__timeout__'), budget); });
+  try {
+    const lg = await Promise.race([p, timeout]);
+    if (lg === '__timeout__') { c.notes.push('поиск остановлен по времени, показаны найденные люди'); return { timeout: true, people: (c.people || []).length }; }
+    return lg;
+  } finally { clearTimeout(timer); }
+}
 async function searchSite({ query, name, city }, onProgress = () => {}) {
   const h = http();
   let url = String(query || '').trim();
@@ -183,7 +198,7 @@ async function searchSite({ query, name, city }, onProgress = () => {}) {
   try { await net.profileSite(h, c, 4); } catch { /* */ }
   try {
     const hhArea = city && /астан/i.test(city) ? 'astana' : 'almaty';
-    const lg = await lpr.research(h, c, { area: hhArea, maxPages: 30, maxArticles: 3, doNews: true, doHh: true, doTg: true, doLinkedin: true, linkedinKeys: keys(), maxLinkedinQueries: 4, timeout: 12000 });
+    const lg = await researchWithin(h, c, { area: hhArea, maxPages: 30, maxArticles: 3, doNews: true, doHh: true, doTg: true, doLinkedin: true, linkedinKeys: keys(), maxLinkedinQueries: 4, timeout: 12000 });
     c.lpr_log = lg;
   } catch (e) { c.notes.push('ошибка: ' + e.message); }
   if (process.env.SEARCH_DEBUG !== '0') console.log('[site]', url, '| name:', companyName, '| people:', c.people.length, '|', JSON.stringify(c.lpr_log || {}).slice(0, 600));
@@ -209,7 +224,7 @@ async function researchCompany(h, name, city, onProgress, hint) {
     onProgress(c.website ? `Изучаю сайт ${new URL(c.website).host}` : `Изучаю Instagram @${c.instagram}`);
     const hhArea = city && /астан/i.test(city) ? 'astana' : 'almaty';
     const lk = keys(); const hasLi = true;
-    const lg = await lpr.research(h, c, { area: hhArea, maxPages: 8, maxArticles: 2, doNews: true, doHh: true, doTg: false, doLinkedin: hasLi, linkedinKeys: lk, maxLinkedinQueries: 2, timeout: 9000 });
+    const lg = await researchWithin(h, c, { area: hhArea, maxPages: 8, maxArticles: 2, doNews: true, doHh: true, doTg: false, doLinkedin: hasLi, linkedinKeys: lk, maxLinkedinQueries: 2, timeout: 9000 }, 45000);
     c.lpr_log = lg;
   } catch (e) { c.notes.push('ошибка: ' + e.message); }
   if (process.env.SEARCH_DEBUG !== '0') console.log('[company]', name, '| site:', c.website || '-', '| people:', c.people.length, '|', JSON.stringify(c.lpr_log || {}).slice(0, 600));

@@ -32,20 +32,21 @@ async function download(fileId) {
   return Buffer.from(await res.arrayBuffer());
 }
 
-async function askSearch(chatId, userId, sessionId, text) {
-  const intent = await runs.parseIntent(text);
-  const { sessionId: sid, searchId, reply } = runs.create(userId, sessionId, text, intent);
-  if (!searchId) { await send(chatId, reply, { reply_markup: { inline_keyboard: openButton() || [] } }); return sid; }
-  store.addMessage(sid, userId, 'assistant', 'Запустил поиск…', { search_id: searchId });
-  await sendTyping(chatId);
-  const result = await runs.runSearch(searchId, intent);
+const ACK = {
+  site: q => `🔍 Изучаю сайт ${String(q || '').replace(/^https?:\/\//, '')} — ищу всех людей компании (ФИО, должность, контакты).\nЭто займёт минуту — пришлю список.`,
+  company: q => `🔍 Ищу компанию «${q}» и её людей. Займёт до минуты — пришлю список.`,
+  niche: q => `🔍 Ищу компании в нише «${q}» и их людей. Займёт до минуты.`,
+  person: q => `🔍 Ищу человека «${q}». Займёт до минуты.`,
+};
+async function sendResult(chatId, userId, sid, searchId, intent) {
   const s = store.getSearch(searchId);
-  if (!result) {
+  if (!s || s.status !== 'done' || !s.result) {
     const err = (s && s.error) || 'Поиск не удался';
     store.addMessage(sid, userId, 'assistant', 'Не получилось: ' + err, { search_id: searchId });
     await send(chatId, 'Не получилось: ' + err + '\nПопробуйте сформулировать иначе.', { reply_markup: { inline_keyboard: openButton('📱 Открыть приложение') || [] } });
-    return sid;
+    return;
   }
+  const result = s.result;
   const brief = runs.brief(result, intent.kind === 'site' ? 40 : 8);
   const phones = runs.withPhones(result), emails = runs.withEmails(result);
   const tail = `\n\nВсего людей и контактов: ${(result.contacts || []).length}, с телефоном: ${phones}, с email: ${emails}.\nПолный список, скачивание в Excel/TXT и рассылка — в приложении.`;
@@ -56,7 +57,41 @@ async function askSearch(chatId, userId, sessionId, text) {
   const kb = [...(openButton() || [])];
   if ((result.contacts || []).some(x => x.void_prompt)) kb.push([{ text: '🔎 Открыть @Voidtebot', url: 'https://t.me/Voidtebot' }]);
   await send(chatId, out, { reply_markup: kb.length ? { inline_keyboard: kb } : undefined });
+}
+async function askSearch(chatId, userId, sessionId, text) {
+  const intent = await runs.parseIntent(text);
+  const { sessionId: sid, searchId, reply } = runs.create(userId, sessionId, text, intent);
+  if (!searchId) { await send(chatId, reply, { reply_markup: { inline_keyboard: openButton() || [] } }); return sid; }
+  store.addMessage(sid, userId, 'assistant', 'Запустил поиск…', { search_id: searchId });
+  await sendTyping(chatId);
+  // сразу отвечаем, чтобы человек не ждал в тишине, пока идёт поиск
+  if (intent.kind !== 'void') {
+    const ack = (ACK[intent.kind] || (q => `🔍 Ищу: ${q}. Займёт до минуты.`))(intent.query);
+    send(chatId, ack).catch(() => {});
+  }
+  await runs.runSearch(searchId, intent);
+  await sendResult(chatId, userId, sid, searchId, intent);
   return sid;
+}
+
+// после перезапуска сервиса доделываем поиски, которые не успели завершиться
+async function resumeStale(minutes = 30) {
+  let list = [];
+  try { list = store.runningSearches(minutes); } catch (e) { console.log('[bot] resume:', e.message); return 0; }
+  for (const s of list) {
+    const intent = { kind: s.kind, query: s.query };
+    try {
+      console.log('[bot] доделываю поиск после перезапуска', s.id, s.kind, s.query);
+      await send(Number(s.user_id), 'Поиск шёл, пока сервис обновлялся — продолжаю и сейчас пришлю список.');
+      await sendTyping(Number(s.user_id));
+    } catch { /* пользователь мог закрыть бота */ }
+    runs.runSearch(s.id, intent) // запускаем и не ждём: остальные поиски тоже должны идти
+      .then(async () => {
+        try { await sendResult(Number(s.user_id), Number(s.user_id), s.session_id, s.id, intent); }
+        catch (e) { console.log('[bot] resume reply:', e.message); }
+      }).catch(e => console.log('[bot] resume run:', e.message));
+  }
+  return list.length;
 }
 
 async function handleUpdate(u) {
@@ -201,8 +236,9 @@ async function startPolling() {
     }
   })();
   console.log('[bot] polling started');
+  resumeStale().then(n => { if (n) console.log('[bot] возобновлено поисков:', n); }).catch(() => {});
 }
 function stop() { stopped = true; }
 
 function start() { if (process.env.TG_BOT_POLL === 'off') return; return startPolling(); }
-module.exports = { start, startPolling, stop, tg, send, handleUpdate, askSearch };
+module.exports = { start, startPolling, stop, tg, send, handleUpdate, askSearch, sendResult, resumeStale };
