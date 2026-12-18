@@ -31,6 +31,45 @@ async function getProfile(username) {
   return null;
 }
 
+
+// Резерв, когда JSON-API сайта отвечает 404/401: читаем публичную HTML-страницу профиля.
+function parseFollowers(s) {
+  const m = String(s || '').replace(',', '.').match(/([\d.]+)\s*([KMB])?\s*(?:Followers|подписчик|подписчиков|подписчика)/i);
+  if (!m) return 0;
+  const mult = { K: 1e3, M: 1e6, B: 1e9 }[(m[2] || '').toUpperCase()] || 1;
+  return Math.round(parseFloat(m[1]) * mult);
+}
+function parseHtml(html, h) {
+  if (!html || !/Instagram/.test(html)) return null;
+  const og = (html.match(/<meta[^>]*property=["']og:description["'][^>]*content=["']([^"']*)["']/i) || [])[1] || '';
+  const titleM = (html.match(/<meta[^>]*property=["']og:title["'][^>]*content=["']([^"']*)["']/i) || [])[1] || '';
+  const full = titleM.replace(/&#?\w+;/g, ' ').replace(/\s*\(@[^)]*\).*$/, '').replace(/\s*[•·].*$/, '').replace(/\s+/g, ' ').trim();
+  const idM = (html.match(/"id"\s*:\s*"(\d{5,20})"/) || [])[1] || '';
+  const bioM = (html.match(/"biography"\s*:\s*"((?:[^"\\]|\\.)*)"/) || [])[1] || '';
+  const emailM = (html.match(/"business_email"\s*:\s*"([^"]*)"|"public_email"\s*:\s*"([^"]*)"/) || []);
+  const phoneM = (html.match(/"business_phone_number"\s*:\s*"([^"]*)"/) || [])[1] || '';
+  const followers = parseFollowers(og) || parseFollowers(bioM);
+  if (!followers && !full && !idM) return null;
+  return {
+    username: h, full_name: full, bio: bioM.replace(/\\n/g, ' '),
+    email: ((emailM[1] || emailM[2] || '') || '').toLowerCase(), phone: phoneM,
+    website: '', followers, id: idM,
+  };
+}
+async function getProfileHtml(h) {
+  try {
+    const res = await fetch('https://www.instagram.com/' + encodeURIComponent(h) + '/', {
+      headers: {
+        'User-Agent': UA, Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+        'Accept-Language': 'ru-RU,ru;q=0.9,en;q=0.8',
+      },
+      signal: AbortSignal.timeout(15000), redirect: 'follow',
+    });
+    if (!res.ok) return null;
+    return parseHtml(await res.text(), h);
+  } catch { return null; }
+}
+
 // Подписчики аккаунта (первые N). Возвращает {username, full_name} — кандидаты в сотрудники.
 async function followers(id, count = 30) {
   if (!id) return [];
@@ -41,4 +80,4 @@ async function followers(id, count = 30) {
   return [];
 }
 
-module.exports = { getProfile, followers };
+module.exports = { getProfile, followers, parseHtml, parseFollowers };

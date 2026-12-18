@@ -158,8 +158,10 @@ async function researchCompany(h, name, city, onProgress, hint) {
     onProgress(`Изучаю сайт ${new URL(c.website).host}`);
     const hhArea = city && /астан/i.test(city) ? 'astana' : 'almaty';
     const lk = keys(); const hasLi = true;
-    await lpr.research(h, c, { area: hhArea, maxPages: 8, maxArticles: 0, doNews: false, doHh: true, doTg: false, doLinkedin: hasLi, linkedinKeys: lk, maxLinkedinQueries: 2, timeout: 9000 });
+    const lg = await lpr.research(h, c, { area: hhArea, maxPages: 8, maxArticles: 2, doNews: true, doHh: true, doTg: false, doLinkedin: hasLi, linkedinKeys: lk, maxLinkedinQueries: 2, timeout: 9000 });
+    c.lpr_log = lg;
   } catch (e) { c.notes.push('ошибка: ' + e.message); }
+  if (process.env.SEARCH_DEBUG !== '0') console.log('[company]', name, '| site:', c.website || '-', '| people:', c.people.length, '|', JSON.stringify(c.lpr_log || {}).slice(0, 600));
   return { company: c, contacts: companyContacts(c), hint };
 }
 
