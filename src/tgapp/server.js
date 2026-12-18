@@ -109,7 +109,7 @@ app.post('/api/messages', needUser(), async (req, res) => {
   // если в сессии ещё нет сообщений — это «Новый поиск», даём ей название
   const before = sessionId ? require('../db').db.prepare('SELECT * FROM tg_sessions WHERE id = ?').get(sessionId) : null;
   const out = runs.create(req.tgUser.user_id, sessionId, text, intent);
-  if (intent.kind === 'company' || intent.kind === 'person' || intent.kind === 'niche' || (intent.kind === 'void')) {
+  if (['site', 'company', 'person', 'niche', 'void'].includes(intent.kind)) {
     require('../db').db.prepare("UPDATE tg_sessions SET title = ? WHERE id = ? AND title = 'Новый поиск'").run(text.slice(0, 60), out.sessionId);
   }
   if (out.searchId) {

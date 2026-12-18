@@ -119,11 +119,18 @@ function contactsNear(html, url, name) {
   return { phones: [...new Set(phones)], emails: [...new Set(emails)], url, text: win };
 }
 
-function companyContacts(c) {
+const ROLE_RANK = { marketer: 8, marketing: 7, pr: 7, commercial: 6, owner: 5, ceo: 4, procurement: 3, finance: 2 };
+// opts.all — режим «все люди компании по ссылке на сайт»: отдаём всех, кого нашли, с должностью
+function companyContacts(c, opts = {}) {
   const out = [];
-  const people = (c.people || []).filter(p => lpr._looksPersonName(p.name) && p.position);
-  people.sort((a, b) => ((b.phone ? 4 : 0) + (b.email ? 2 : 0) + (b.confidence || 0)) - ((a.phone ? 4 : 0) + (a.email ? 2 : 0) + (a.confidence || 0)));
-  for (const p of people.slice(0, 8)) {
+  const all = !!opts.all;
+  const people = (c.people || []).filter(p => {
+    if (!lpr._looksPersonName(p.name)) return false;
+    if (all) return p.position || (p.phone || p.email);
+    return !!p.position;
+  });
+  people.sort((a, b) => (all ? (ROLE_RANK[b.role] || 0) - (ROLE_RANK[a.role] || 0) : 0) || ((b.phone ? 4 : 0) + (b.email ? 2 : 0) + (b.confidence || 0)) - ((a.phone ? 4 : 0) + (a.email ? 2 : 0) + (a.confidence || 0)));
+  for (const p of people.slice(0, all ? (opts.limit || 60) : 8)) {
     const hasDirect = !!(p.phone || p.email);
     const ip = {
       company: c.name, website: c.website || '', name: p.name, position: p.position || '', role: core.ROLE_LABELS[p.role] || p.role || '',
@@ -133,7 +140,7 @@ function companyContacts(c) {
       status: hasDirect ? (p.status || 'готов для бота') : 'нужен Void (проверить телефон/почту)', kind: 'lpr',
       instagram: p.instagram || '', linkedin: p.linkedin || '',
     };
-    if (!hasDirect) { try { ip.void_prompt = lpr.voidPrompt(p, c); } catch { /* */ } }
+    if (!hasDirect || all) { try { ip.void_prompt = lpr.voidPrompt(p, c); } catch { /* */ } }
     out.push(ip);
   }
   // общий телефон компании, если личных номеров мало
@@ -144,6 +151,48 @@ function companyContacts(c) {
   }
   if (!out.length && (c.emails || []).length) out.push({ company: c.name, website: c.website || '', name: '', position: 'общий e-mail компании', role: '', phone: '', email: c.emails[0], email_guess: false, type: 'общий e-mail', source: c.website || '', confidence: 1, status: 'только компания', kind: 'company' });
   return out;
+}
+
+// Вход — ссылка на сайт компании: изучаем сайт целиком (команда, о нас, контакты, филиалы, вакансии),
+// плюс пресса, hh.kz, LinkedIn и Instagram. Отдаём ВСЕХ людей: ФИО, должность, контакты.
+function nameFromHtml(html, domain) {
+  const txt = s => core.htmlText(s).replace(/\s+/g, ' ').trim();
+  const pick = (re) => { const m = html.match(re); return m ? txt(m[1]) : ''; };
+  const og = pick(/<meta[^>]+property=["']og:site_name["'][^>]+content=["']([^"']{2,80})["']/i) || pick(/<meta[^>]+content=["']([^"']{2,80})["'][^>]+property=["']og:site_name["']/i);
+  const title = pick(/<title[^>]*>([\s\S]{0,200}?)<\/title>/i);
+  const bad = /^(главная|home|официальный сайт|о компании|о нас|добро пожаловать|welcome|site|index)$/i;
+  const parts = [og, ...(title ? title.split(/\s*[|—–·•:]\s*|\s+-\s+/) : [])]
+    .map(s => String(s || '').replace(/^(ТОО|АО|ООО|ИП|Company|LLP|JSC)\s+/i, '').trim())
+    .filter(s => s.length >= 3 && s.length <= 60 && !bad.test(s) && !/\.(kz|com|ru|net|org)$/i.test(s));
+  return parts[0] || domain;
+}
+async function searchSite({ query, name, city }, onProgress = () => {}) {
+  const h = http();
+  let url = String(query || '').trim();
+  if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+  let u; try { u = new URL(url); } catch { throw new Error('Некорректная ссылка на сайт'); }
+  const domain = u.host.replace(/^www\./, '');
+  onProgress(`Изучаю сайт ${domain} — ищу всех людей компании`);
+  let companyName = (name || '').trim();
+  if (!companyName) {
+    let html = ''; try { html = await h.get(u.href, { timeout: 15000 }); } catch { /* */ }
+    companyName = nameFromHtml(html || '', domain);
+  }
+  const c = core.newCompany(companyName, city || 'Алматы');
+  c.website = u.href;
+  try { await net.profileSite(h, c, 4); } catch { /* */ }
+  try {
+    const hhArea = city && /астан/i.test(city) ? 'astana' : 'almaty';
+    const lg = await lpr.research(h, c, { area: hhArea, maxPages: 30, maxArticles: 3, doNews: true, doHh: true, doTg: true, doLinkedin: true, linkedinKeys: keys(), maxLinkedinQueries: 4, timeout: 12000 });
+    c.lpr_log = lg;
+  } catch (e) { c.notes.push('ошибка: ' + e.message); }
+  if (process.env.SEARCH_DEBUG !== '0') console.log('[site]', url, '| name:', companyName, '| people:', c.people.length, '|', JSON.stringify(c.lpr_log || {}).slice(0, 600));
+  let rows = companyContacts(c, { all: true, limit: 60 });
+  // люди без должности из Instagram-подписчиков — не люди компании, убираем
+  rows = rows.filter(x => !(/подписчик|instagram/i.test(x.position || '') && !x.phone && !x.email));
+  const hint = { phones: (c.phones || []).map(p => p.number), emails: c.emails || [], websites: [c.website], address: '' };
+  if (!rows.length) rows = mergeHintContacts(rows, companyName, hint);
+  return { contacts: rows, companies: [{ name: companyName, website: c.website, status: c.lpr?.status || '', reason: c.lpr?.reason || '', people: (c.people || []).length }], site: url };
 }
 
 async function researchCompany(h, name, city, onProgress, hint) {
@@ -382,7 +431,8 @@ async function run(intent, onProgress) {
   if (kind === 'person') return searchPerson(intent, onProgress);
   if (kind === 'company') return searchCompany(intent, onProgress);
   if (kind === 'niche') return searchNiche(intent, onProgress);
+  if (kind === 'site') return searchSite(intent, onProgress);
   throw new Error('Не понял запрос');
 }
 
-module.exports = { run, ddg, findSite, niche2gis, twogis, _companyContacts: companyContacts, _parseAny: parseAny, _osmNiche: osmNiche, dedupe };
+module.exports = { run, ddg, findSite, niche2gis, twogis, searchSite, _companyContacts: companyContacts, _parseAny: parseAny, _osmNiche: osmNiche, dedupe };

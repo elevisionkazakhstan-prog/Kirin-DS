@@ -12,6 +12,8 @@ async function parseIntent(text) {
   if (/void\.ltd|report\.void/i.test(t)) return { kind: 'void', query: t };
   let rule = null;
   try { rule = intentLib.parse(t); } catch { /* */ }
+  // ссылка на сайт — всегда сценарий «все люди компании», LLM тут не нужен
+  if (rule && rule.kind === 'site') return rule;
   try {
     const llm = require('./llm');
     if (llm.available()) {
@@ -26,6 +28,7 @@ function paramsOf(intent) {
   if (intent.kind === 'company') return { query: intent.query, city: intent.city, limit: intent.limit || 10 };
   if (intent.kind === 'person') return { query: intent.query, city: intent.city, company: intent.company };
   if (intent.kind === 'niche') return { query: intent.query, city: intent.city, limit: intent.limit || 10 };
+  if (intent.kind === 'site') return { query: intent.query, name: intent.name || '', city: intent.city || 'Алматы' };
   return { query: intent.query };
 }
 
@@ -34,8 +37,8 @@ function create(userId, sessionId, text, intent) {
   const sid = store.session(userId, sessionId).id;
   const q = String(text || '').trim();
   store.addMessage(sid, userId, 'user', q, { intent: intent.kind });
-  if (!intent || !['company', 'person', 'niche', 'void'].includes(intent.kind)) {
-    store.addMessage(sid, userId, 'assistant', 'Напишите компанию, человека или нишу — например «BI Group», «Айгуль из Kaspi» или «стоматологии Алматы». Можно голосом или фото.');
+  if (!intent || !['site', 'company', 'person', 'niche', 'void'].includes(intent.kind)) {
+    store.addMessage(sid, userId, 'assistant', 'Пришлите ссылку на сайт компании — например bi.group — и я найду всех её людей: ФИО, должность и контакты. Можно также компанию, человека или нишу: «BI Group», «Айгуль из Kaspi», «стоматологии Алматы».');
     return { sessionId: sid, searchId: null, reply: 'Напишите компанию, человека или нишу — например «BI Group», «Айгуль из Kaspi» или «стоматологии Алматы». Можно голосом или фото.' };
   }
   const searchId = store.createSearch({ userId, sessionId: sid, kind: intent.kind, query: q, params: paramsOf(intent) });
@@ -118,12 +121,15 @@ async function voidFromLink(text) {
 
 function brief(result, limit = 12) {
   const c = (result && result.contacts) || [];
+  if (result && result.site) limit = Math.max(limit, 40);
   if (!c.length) return 'Контакты не нашлись. Можно попробовать иначе: указать город, другую формулировку или компанию точнее.';
   const lines = [];
   c.slice(0, limit).forEach((x, i) => {
     lines.push(`${i + 1}. ${x.name || '—'}${x.position ? ', ' + x.position : ''}${x.company ? ' · ' + x.company : ''}`);
     if (x.phone) lines.push(`   📞 ${x.phone}${x.type ? ' (' + x.type + ')' : ''}`);
     if (x.email) lines.push(`   ✉️ ${x.email}`);
+    if (x.linkedin) lines.push(`   in ${x.linkedin}`);
+    if (x.instagram) lines.push(`   inst ${x.instagram}`);
   });
   if (c.length > limit) lines.push(`…и ещё ${c.length - limit}. Полный список — в приложении.`);
   const need = c.filter(x => x.void_prompt);

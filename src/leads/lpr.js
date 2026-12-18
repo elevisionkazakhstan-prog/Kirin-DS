@@ -30,9 +30,11 @@ function cleanPos(s) {
 function hasNameLine(l) { return (String(l).match(FULL_RE) || []).length > 0 || PAIR_RE.test(String(l).trim()); }
 function stripNameLess(l) { return String(l || '').trim(); }
 const SENTENCE_VERB = /\b(стал|стала|стали|назвал|назвала|назван|признан|получил|получила|вош[её]л|вошла|возглавил|возглавила|отметил|рассказал|рассказала|сообщил|сообщила|заявил|заявила|подписал|открыл|открыла|пров[её]л|встретил|победил|победила|занял|заняла|выиграл|запустил|объявил|объявила|принял|приняла|назначен|назначена|избран|избрана|уволен|покинул)\b/i;
-function isRole(s) { const p = cleanPos(s); return p.length >= 3 && p.length <= 110 && !NOT_POSITION.test(p) && !SENTENCE_VERB.test(p) && core.roleOf(p) !== 'other'; }
+// сильное слово должности: отсекает «должности» вроде «впечатлений от просмотра контента» из новостей
+const ROLE_WORD = /(директор|руководител|начальник|заместител|менеджер|специалист|маркетолог|главн|ведущ|старш|младш|президент|председател|основател|учредител|владел|партн[её]р|бухгалтер|юрист|аналитик|инженер|разработчик|дизайнер|координатор|секретар|ассистент|супервайзер|эксперт|консультант|оператор|логист|редактор|копирайт|рекрутер|кассир|администратор|продавец|врач|SMM|HR|дирекц|дирекци|управляющ|коммерческ|финансов|исполнительн|шеф|глава|лид\b|director|manager|officer|head\b|lead\b|specialist|founder|owner|partner|analyst|engineer|developer|designer|marketer|sales|account|president|chief|ceo|cfo|cto|coo|cmo|expert|consultant|coordinator|assistant|secretary|administrator|supervisor|editor|lawyer|accountant|recruiter|architect|technician|master|chef)/iu;
+function isRole(s) { const p = cleanPos(s); return p.length >= 3 && p.length <= 110 && ROLE_WORD.test(p) && !NOT_POSITION.test(p) && !SENTENCE_VERB.test(p) && core.roleOf(p) !== 'other'; }
 function normPhone(n) { return n && core.kindOf(n) === 'mobile' ? n : ''; }
-const NAME_STOP = /^(air|astana|group|holding|company|bank|kaspi|halyk|forte|jusan|freedom|beeline|kcell|activ|tele2|samsung|начальник|директор|заместитель|руководитель|председатель|глава|шеф|главный|старший|ведущий|менеджер|специалист|маркетолог|директор|отдел|отделение|управление|департамент|служба|группа|команда|компания|банк|центр|фонд|холдинг|корпорация|ассоциация|союз|палата|агентство|клиника|стоматология|лаборатория|аптека|ресторан|кафе|салон|магазин|сеть|страховая|страхование|инвестиционный|инвестиционная|лучший|лучшая|народный|народная|сберегательный|республика|республиканский|казахстан|алматы|город|совет|директоров|правления|актив|капитал|партнер|партнёр|партнеры|реклама|маркетинг|продажи|проект|проекты|развитие|бизнес|продукт|сервис|технологии|система|регион|область|филиал|представительство|сми|журнал|газета|телеканал|портал|премия|конкурс|выставка|форум)$/i;
+const NAME_STOP = /^(лучших|лучшие|ведущих|крупнейших|известных|таких|наших|всех|новых|первых|air|astana|group|holding|company|bank|best|top|leading|largest|new|our|all|such|kz|llp|jsc|too|ao|forum|growth|vision|gaming|dolby|project|digital|marketing|media|news|press|team|about|contact|contacts|services|solutions|products|catalog|delivery|payment|bonus|sale|shop|store|online|official|site|home|main|menu|search|login|cart|order|price|review|reviews|blog|career|careers|jobs|partners|clients|city|street|korea|kazakhstan|asia|europe|world|global|international|national|center|centre|institute|university|school|clinic|hotel|restaurant|studio|agency|consulting|labs?|tech|software|systems|network|cloud|smart|home|real|estate|build|construction|energy|oil|gas|food|auto|cars|travel|tour|tourism|fashion|beauty|health|sport|sports|music|art|design|photo|video|film|event|events|expo|award|awards|prize|winner|best|top|new|now|free|buy|more|read|all|view|open|see|get|book|call|email|phone|address|map|time|work|works|working|jobs|apply|send|share|like|follow|subscribe|learn|info|information|details|more|back|next|prev|skip|close|ok|yes|no)$|^(air|astana|group|holding|company|bank|kaspi|halyk|forte|jusan|freedom|beeline|kcell|activ|tele2|samsung|начальник|директор|заместитель|руководитель|председатель|глава|шеф|главный|старший|ведущий|менеджер|специалист|маркетолог|директор|отдел|отделение|управление|департамент|служба|группа|команда|компания|банк|центр|фонд|холдинг|корпорация|ассоциация|союз|палата|агентство|клиника|стоматология|лаборатория|аптека|ресторан|кафе|салон|магазин|сеть|страховая|страхование|инвестиционный|инвестиционная|лучший|лучшая|народный|народная|сберегательный|республика|республиканский|казахстан|алматы|город|совет|директоров|правления|актив|капитал|партнер|партнёр|партнеры|реклама|маркетинг|продажи|проект|проекты|развитие|бизнес|продукт|сервис|технологии|система|регион|область|филиал|представительство|сми|журнал|газета|телеканал|портал|премия|конкурс|выставка|форум)$/i;
 const CITY_STOP = /^(киев|украина|москва|россия|казань|ташкент|бишкек|астана|алматы|шымкент|караганда|актау|атырау|павлодар|усть|семей|тараз|кызылорда|костанай|петропавловск|уральск|туркестан|москва|петербург|беларусь|грузия|узбекистан|киргизия|таджикистан|турция|китай|европа|азия|сша|германия|франция|лондон|дубай)$/i;
 const ORG_PREFIX = /^(отдел|управлен|департамент|служб|групп|команд|компан|банк|центр|фонд|холдинг|корпорац|ассоциац|союз|палат|агентств|клиник|стоматолог|лаборатор|аптек|ресторан|кафе|салон|магазин|сет[ьи]|страхов|инвестиц|народн|республик|казахстан|совет|правлен|актив|капитал|партн[её]р|реклам|маркетинг|продаж|проект|сервис|технолог|систем|филиал|представительств|журнал|газет|телеканал|портал|преми|конкурс|выставк|форум)/i;
 function looksPersonName(s) {
@@ -58,6 +60,14 @@ function samePerson(a, b) {
 function nameKey(p) { return normName(p.name); }
 
 // ---------- 1. разбор страницы: люди + их личные контакты рядом с именем ----------
+function isCompanyWord(name, opts) {
+  const w0 = String(name || '').split(' ')[0].toLowerCase();
+  if (w0.length < 3) return false;
+  const src = `${(opts && opts.company) || ''} ${(opts && opts.domain) || ''} ${(opts && opts.site) || ''}`.toLowerCase();
+  const dom = src.replace(/^https?:\/\//, '').split('/')[0].split(' ').find(x => x.includes('.')) || '';
+  const base = dom.split('.')[0] || '';
+  return base.length >= 4 && (w0 === base || base.startsWith(w0) && w0.length >= 5);
+}
 function extractPeople(text, url, opts = {}) {
   const lines = String(text || '').split('\n').map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
   const out = [];
@@ -66,14 +76,19 @@ function extractPeople(text, url, opts = {}) {
     for (const m of ln.matchAll(FULL_RE)) {
       const name = m[0];
       if (opts.company && normName(name) === normName(opts.company)) continue;
+      // латинские имена — только из двух слов (Dolby Vision Gaming, Kazakhstan Growth Forum — не люди)
+      if (/[A-Za-z]/.test(name.split(' ').pop()) && name.split(' ').length > 2) continue;
+      // «Technodom Operator» — название самой компании, а не человек
+      if (isCompanyWord(name, opts)) continue;
       if (/^(Республика|Политика|Наши|Отдел|Главный)/.test(name)) continue;
       if (!looksPersonName(name)) continue;
       const before = cleanPos(ln.slice(0, m.index)), after = cleanPos(ln.slice(m.index + name.length));
       let position = '', posLine = i;
       if (isRole(after)) position = after;
       else if (isRole(before)) position = before;
-      else if (i + 1 < lines.length && lines[i + 1].length < 90 && !FULL_RE.test(lines[i + 1]) && isRole(lines[i + 1])) { position = cleanPos(lines[i + 1]); posLine = i + 1; }
-      else if (i > 0 && lines[i - 1].length < 90 && !FULL_RE.test(lines[i - 1]) && isRole(lines[i - 1])) { position = cleanPos(lines[i - 1]); posLine = i - 1; }
+      else if (i + 1 < lines.length && lines[i + 1].length < 90 && isRole(lines[i + 1])) { position = cleanPos(lines[i + 1]); posLine = i + 1; }
+      // должность строкой выше — только для карточек «должность / имя», и не забираем её у человека строкой выше
+      else if (i > 0 && !(i >= 2 && hasNameLine(lines[i - 2])) && lines[i - 1].length < 90 && isRole(lines[i - 1])) { position = cleanPos(lines[i - 1]); posLine = i - 1; }
       FULL_RE.lastIndex = 0;
       if (!position) continue;
       if (position.includes(',')) { const head = position.split(',')[0].trim(); const tail = position.split(',').pop().trim(); if (isRole(tail)) position = tail; else if (isRole(head)) position = head; }
@@ -142,7 +157,12 @@ async function deepSite(http, c, { maxPages = 18, timeout } = {}) {
     }
     if (!h || (/just a moment|enable javascript|checking your browser|cf-browser-verification/i.test(h) && h.length < 8000)) {
       const jr = await http.get('https://r.jina.ai/' + u, { robots: false, timeout: Math.max(timeout || 0, 15000) }).catch(() => '');
-      if (jr && jr.length > 300 && !/Just a moment/i.test(jr)) h = '<html><body><pre>' + jr.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</pre></body></html>';
+      if (jr && jr.length > 300 && !/Just a moment/i.test(jr)) {
+        // markdown-ссылки Jina превращаем в обычные <a>, иначе обход страниц теряет ссылки на «Команду» и «О нас»
+        const md = jr.replace(/&/g, '&amp;').replace(/</g, '&lt;')
+          .replace(/\[([^\]\n]{1,120})\]\((https?:\/\/[^)\s]{1,300})\)/g, '<a href="$2">$1</a>');
+        h = '<html><body>' + md + '</body></html>';
+      }
     }
     return h || '';
   };
@@ -175,17 +195,35 @@ async function deepSite(http, c, { maxPages = 18, timeout } = {}) {
     for (const p of got) { mergePerson(c, p); res.people++; }
     addLinks(pageHtml, url);
   };
-  // sitemap: если есть — добавляем «глубокие» страницы команд/прессы
+  // sitemap: если есть — добавляем «глубокие» страницы команд/прессы (в т.ч. вложенные sitemap-индексы)
+  const locsOf = (xml) => {
+    const out = [];
+    for (const m of String(xml || '').matchAll(/<loc>([^<]+)<\/loc>/g)) out.push(m[1].trim());
+    // Jina отдаёт xml как markdown-ссылки
+    for (const m of String(xml || '').matchAll(/\]\((https?:\/\/[^)\s]+\.xml[^)\s]*)\)/g)) out.push(m[1].trim());
+    return [...new Set(out)];
+  };
   try {
-    const sm = await http.get(new URL(start).origin + '/sitemap.xml', { robots: false, timeout });
-    if (sm) {
-      for (const m of String(sm).matchAll(/<loc>([^<]+)<\/loc>/g)) {
-        const u = new URL(m[1].trim());
-        if (u.host.replace(/^www\./, '') !== host) continue;
-        if (PRIORITY.some(([re]) => re.test(decodeURIComponent(u.pathname)))) { const href = u.href; if (!seen.has(href) && href !== start) { seen.add(href); queue.push({ href, score: pageScore(u.pathname) }); } }
-      }
+    const origin = new URL(start).origin;
+    const smUrl = origin + '/sitemap.xml';
+    const sm = await fetchHtml(smUrl);
+    let locs = locsOf(sm);
+    const subs = locs.filter(u => /\.xml(\?|$)/i.test(u)).slice(0, 5);
+    for (const sub of subs) {
+      const xml = await fetchHtml(sub);
+      locs = locs.concat(locsOf(xml));
+    }
+    for (const raw of locs) {
+      if (/\.xml(\?|$)/i.test(raw)) continue;
+      let u; try { u = new URL(raw, origin); } catch { continue; }
+      if (u.host.replace(/^www\./, '') !== host) continue;
+      if (PRIORITY.some(([re]) => re.test(decodeURIComponent(u.pathname)))) { const href = u.href; if (!seen.has(href) && href !== start) { seen.add(href); queue.push({ href, score: pageScore(u.pathname) }); } }
     }
   } catch { /* нет sitemap */ }
+  // типовые адреса страниц о компании — на случай, если ссылок в меню нет
+  for (const path of ['/about', '/about-us', '/o-kompanii', '/about/team', '/team', '/komanda', '/rukovodstvo', '/management', '/about/leadership', '/leadership']) {
+    try { const u = new URL(path, start); if (u.host.replace(/^www\./, '') === host && !seen.has(u.href)) { seen.add(u.href); queue.push({ href: u.href, score: 0.5 }); } } catch { /* */ }
+  }
   seen.add(start);
   await visit(start, html);
   let n = 1;

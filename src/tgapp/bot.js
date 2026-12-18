@@ -46,9 +46,9 @@ async function askSearch(chatId, userId, sessionId, text) {
     await send(chatId, 'Не получилось: ' + err + '\nПопробуйте сформулировать иначе.', { reply_markup: { inline_keyboard: openButton('📱 Открыть приложение') || [] } });
     return sid;
   }
-  const brief = runs.brief(result, 8);
+  const brief = runs.brief(result, intent.kind === 'site' ? 40 : 8);
   const phones = runs.withPhones(result), emails = runs.withEmails(result);
-  const tail = `\n\nВсего контактов: ${(result.contacts || []).length}, с телефоном: ${phones}, с email: ${emails}.\nПолный список, скачивание в Excel/TXT и рассылка — в приложении.`;
+  const tail = `\n\nВсего людей и контактов: ${(result.contacts || []).length}, с телефоном: ${phones}, с email: ${emails}.\nПолный список, скачивание в Excel/TXT и рассылка — в приложении.`;
   let brain = '';
   try { brain = await require('./llm').summarize(result, intent, brief); } catch (e) { brain = ''; }
   const out = brain ? `${brain}\n\n${brief}${tail}` : brief + tail;
@@ -83,14 +83,14 @@ async function handleUpdate(u) {
       else note = 'Код уже использован. Попросите новое приглашение.\n';
     }
     if (urow.status === 'pending') note += 'Доступ ещё не открыт. Введите код из приглашения.\n';
-    await send(chatId, `${note}Здравствуйте, ${from.first_name || 'добрый день'}! 👋\n\nЯ помогу найти контакты ЛПР компаний: напишите название компании, человека или нишу (например «стоматологии Алматы»). Можно записать голосовое или прислать фото/скриншот.\n\n${isOwner ? 'Пригласить сотрудников: команда /invite\n' : ''}Полный интерфейс — в приложении.`, {
+    await send(chatId, `${note}Здравствуйте, ${from.first_name || 'добрый день'}! 👋\n\nЯ помогу найти людей компаний: пришлите ссылку на сайт компании — найду всех её людей (ФИО, должность, контакты). Можно и название компании, человека или нишу. Можно записать голосовое или прислать фото/скриншот.\n\n${isOwner ? 'Пригласить сотрудников: команда /invite\n' : ''}Полный интерфейс — в приложении.`, {
       reply_markup: { inline_keyboard: openButton() || [] },
     });
     await tg('setChatMenuButton', { chat_id: chatId, menu_button: app() ? { type: 'web_app', text: 'Контакты', web_app: { url: app() } } : { type: 'commands', commands: [{ command: 'start', description: 'Начать' }] } }).catch(() => {});
     return;
   }
   if (text === '/help') {
-    await send(chatId, 'Напишите компанию («BI Group»), человека («Иван Петров, Kaspi») или нишу («стоматологии Алматы»). Пришлите голосовое или фото — распознаю. Ссылку на отчёт @Voidtebot пришлите прямо в чат — прикреплю телефоны.\n' + (isOwner ? '\n/invite — ссылка для сотрудника\n/people — пользователи\n/app — открыть приложение' : ''), { reply_markup: { inline_keyboard: openButton() || [] } });
+    await send(chatId, 'Пришлите ссылку на сайт компании — найду всех людей: ФИО, должность, контакты. Можно название компании («BI Group»), человека («Иван Петров, Kaspi») или нишу («стоматологии Алматы»). Пришлите голосовое или фото — распознаю. Ссылку на отчёт @Voidtebot пришлите прямо в чат — прикреплю телефоны.\n' + (isOwner ? '\n/invite — ссылка для сотрудника\n/people — пользователи\n/app — открыть приложение' : ''), { reply_markup: { inline_keyboard: openButton() || [] } });
     return;
   }
   if (text === '/app') { const a = app(); await send(chatId, a ? 'Приложение: ' + a : 'Приложение не настроено: нет WEBAPP_URL'); return; }
@@ -124,7 +124,7 @@ async function handleUpdate(u) {
 
   // приветствие — не ищем компанию с названием «привет»
   if (/^(привет|здравствуй(те)?|хай|hello|hi|салам|салем|доброе утро|добрый день|добрый вечер|ассаламу\s*алейкум)[!.,\s]*$/i.test(text)) {
-    await send(chatId, `Здравствуйте, ${from.first_name || 'добрый день'}! 👋\n\nНапишите название компании, ФИО человека или нишу — например «BI Group» или «стоматологии Алматы». Найду контакты ЛПР, телефоны и почты.\n\nПолный интерфейс — в приложении.`, { reply_markup: { inline_keyboard: openButton() || [] } });
+    await send(chatId, `Здравствуйте, ${from.first_name || 'добрый день'}! 👋\n\nПришлите ссылку на сайт компании — например https://bi.group — и я найду всех её людей: ФИО, должность и контакты.\n\nМожно и просто название компании, ФИО или нишу («BI Group», «стоматологии Алматы»).\n\nПолный интерфейс — в приложении.`, { reply_markup: { inline_keyboard: openButton() || [] } });
     return;
   }
 

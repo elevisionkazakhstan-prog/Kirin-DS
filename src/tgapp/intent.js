@@ -4,6 +4,8 @@ const CITIES = ['алматы', 'астана', 'нур-султан', 'шымк
 const NICHE_RE = /(стоматолог|зубн|клиник|медиц|больниц|поликлиник|диагност|лаборатор|ресторан|кафе|кофейн|пекарн|пиццер|суши|бар\b|отели|гостиниц|хостел|салон|красот|парикмахер|барбер|маникюр|ногтев|косметолог|спа\b|фитнес|спортзал|тренажер|йог|бассейн|автосервис|автомойк|шиномонтаж|автомастерск|аптек|банк\b|мфо|микрофинанс|юрид|адвокат|нотариус|недвижим|риелтор|застройщик|строительн|мебель|флорист|цветочн|детск\w* сад|садик|школ|курсы|обучени|магазин|супермаркет|минимаркет|одежд|бутик|электроник|типограф|полиграф|производств|оптов|дистрибьют|логист|страхов|турист|агентств)/i;
 const NUM_RE = /(?:топ[-\s]?|первые\s+|лучших\s+|список\s+(?:из\s+)?)?(\d{1,2})\s*(?:компани|контакт|лпр|мест|шт|штук)/i;
 const PERSON_RE = /^[А-ЯЁA-Z][а-яёa-z\-]+(?:\s+[А-ЯЁA-Z][а-яёa-z\-]+){1,2}$/;
+// Ссылка на сайт компании в любом виде: https://bi.group, bi.group, www.bi.group/team
+const URL_RE = /(?:(?:https?:\/\/)|(?:www\.))[^\s<>"']+|(?<![\w@.\/-])(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,10}(?:\/[^\s<>"']*)?/i;
 const ROLE_HINT = /(директор|руководител|менеджер|маркетолог|владелец|основател|контакт\w*|лпр|найди|найти|узнай|собери|покажи)/i;
 
 function detectCity(text, fallback = 'Алматы') {
@@ -17,7 +19,7 @@ function detectCity(text, fallback = 'Алматы') {
 function cleanQuery(text) {
   let s = String(text || '').trim();
   // Снимаем вводные слова и роли (до нескольких раз: «найди ЛПР в BI Group» → «BI Group»)
-  const lead = /^(?:дай|выведи|подбери|найди|найти|узнай|собери|покажи|мне|нужн[аыо]?|нужны|пожалуйста|хочу|контакты?|список|компани[а-яёa-z]*|лпр[а-яёa-z]*|руководител[а-яёa-z]*|директор[а-яёa-z]*|сотрудник[а-яёa-z]*|людей|топ[-\s]?\d+)(?:\s+(?:в|во|по|для|из))?\s+/gi;
+  const lead = /^(?:дай|выведи|подбери|найди|найти|узнай|собери|покажи|мне|нужн[аыо]?|нужны|пожалуйста|хочу|контакты?|список|компани[а-яёa-z]*|лпр[а-яёa-z]*|руководител[а-яёa-z]*|директор[а-яёa-z]*|сотрудник[а-яёa-z]*|людей|люди|персонал|команду|всех|все|сайт[а-яёa-z]*|ссылк[а-яёa-z]*|топ[-\s]?\d+)(?:\s+(?:в|во|по|для|из))?\s+/gi;
   for (let i = 0; i < 6; i++) { const n = s.replace(lead, ''); if (n === s) break; s = n; }
   // Хвост после двоеточия/тире с ролями и критериями: «BI Group: маркетинг, директор»
   s = s.replace(/\s*[:\-—]\s*(?:маркетинг[а-яёa-z]*|директор[а-яёa-z]*|руководител[а-яёa-z]*|сотрудник[а-яёa-z]*|лпр[а-яёa-z]*|кто\s+работает|контакт[а-яёa-z]*|телефон[а-яёa-z]*|почт[а-яёa-z]*|email|e-mail|сайт[а-яёa-z]*).*$/gi, '');
@@ -37,6 +39,18 @@ function parse(text, kind = 'auto', opts = {}) {
   if (!raw) throw new Error('Напишите компанию, ФИО или нишу');
   const low = raw.toLowerCase();
   const city = detectCity(raw, opts.city || 'Алматы');
+  // ссылка на сайт компании — главный сценарий: находим всех людей компании
+  const um = kind !== 'person' ? raw.match(URL_RE) : null;
+  if (um) {
+    let url = um[0].replace(/[.,;:!?)\]]+$/, '');
+    if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+    const rest = raw.replace(um[0], ' ').replace(/\s{2,}/g, ' ').trim();
+    let hint = ''; try { hint = cleanQuery(rest); } catch { hint = ''; }
+    const GENERIC = /^(сайт[а-яёa-z]*|ссылк[а-яёa-z]*|url|страниц[а-яёa-z]*|компани[а-яёa-z]*|фирм[а-яёa-z]*|организаци[а-яёa-z]*|все|всех|люди|людей|сотрудник[а-яёa-z]*|персонал|команда|контакт[а-яёa-z]*|найди|найти|покажи|список|лпр|руководител[а-яёa-z]*|информаци[а-яёa-z]*)$/i;
+    hint = hint.split(/\s+/).filter(w => w && !GENERIC.test(w) && !CITIES.some(cc => cc.toLowerCase() === w.toLowerCase())).join(' ').trim();
+    if (!hint || hint.length > 60) hint = '';
+    return { kind: 'site', query: url, city, limit: 1, name: hint || undefined };
+  }
   let n = opts.limit ? Number(opts.limit) : 0;
   const nm = raw.match(NUM_RE); if (!n && nm) n = Number(nm[1]);
   if (!n) { const m0 = low.match(/^(?:найди|найти|покажи|дай|подбери|нужно|нужны|хочу|мне)\s+(?:мне\s+)?(\d{1,2})(?!\d)/); if (m0) n = Number(m0[1]); }
@@ -72,9 +86,9 @@ function parse(text, kind = 'auto', opts = {}) {
 }
 
 function describe(intent) {
-  const names = { company: 'Компания', person: 'Человек', niche: 'Ниша' }[intent.kind] || intent.kind;
+  const names = { company: 'Компания', person: 'Человек', niche: 'Ниша', site: 'Сайт компании' }[intent.kind] || intent.kind;
   const q = Array.isArray(intent.query) ? `${intent.query.length} компаний` : intent.query;
   return `${names}: ${q} · ${intent.city}${intent.kind === 'niche' ? ` · топ-${intent.limit}` : ''}`;
 }
 
-module.exports = { parse, describe, detectCity, cleanQuery, CITIES };
+module.exports = { parse, describe, detectCity, cleanQuery, CITIES, URL_RE };

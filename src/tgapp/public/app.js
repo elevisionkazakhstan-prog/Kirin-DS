@@ -129,7 +129,7 @@
     html += `<div class="composer">
       <div class="composer-row">
         <button class="round" id="btnPhoto" title="Фото или скриншот">🖼</button>
-        <textarea id="composerInput" rows="1" placeholder="Компания, человек или ниша…" enterkeyhint="send"></textarea>
+        <textarea id="composerInput" rows="1" placeholder="Ссылка на сайт компании или название…" enterkeyhint="send"></textarea>
         <button class="round" id="btnMic" title="Голосовое">🎙</button>
         <button class="round send" id="btnSend" title="Найти">↑</button>
       </div>
@@ -160,7 +160,7 @@
       <div class="composer">
         <div class="composer-row">
           <button class="round" id="btnPhoto" title="Фото или скриншот">🖼</button>
-          <textarea id="composerInput" rows="1" placeholder="Компания, человек или ниша…" enterkeyhint="send"></textarea>
+          <textarea id="composerInput" rows="1" placeholder="Ссылка на сайт компании или название…" enterkeyhint="send"></textarea>
           <button class="round" id="btnMic" title="Голосовое">🎙</button>
           <button class="round send" id="btnSend" title="Найти">↑</button>
         </div>

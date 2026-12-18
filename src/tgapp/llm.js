@@ -82,8 +82,9 @@ async function parseIntent(text, ruleIntent) {
   if (!available()) return null;
   const sys = `Ты — модуль разбора запросов CRM для поиска контактов ЛПР (лиц, принимающих решения) в Казахстане. Города: ${CITIES.join(', ')}.
 Верни ТОЛЬКО JSON без пояснений и без markdown:
-{"kind":"company|person|niche","query":"...","city":"Алматы","limit":10,"company":""}
+{"kind":"site|company|person|niche","query":"...","city":"Алматы","limit":10,"company":""}
 Правила:
+- kind="site" — если в запросе есть ссылка на сайт компании или домен (например «bi.group», «https://www.kaspi.kz/»). Тогда query = ссылка целиком (с https://), а в company — название компании, если человек его написал рядом со ссылкой, иначе пустая строка. Это главный сценарий: по сайту найти ВСЕХ людей компании (ФИО, должность, контакты).
 - kind="niche" — запрос про категорию бизнеса/отрасль/тип заведений («стоматологии», «салоны красоты», «застройщики», «рестораны»), даже если просят «топ N» или «список компаний».
 - kind="company" — конкретная компания или несколько компаний (через ";" в query). Бренд/название без отрасли.
 - kind="person" — конкретный человек (ФИО); в company — где работает, если указано.
@@ -99,10 +100,16 @@ async function parseIntent(text, ruleIntent) {
     const m = raw.match(/\{[\s\S]*\}/);
     if (!m) return null;
     const j = JSON.parse(m[0]);
-    if (!['company', 'person', 'niche', 'void'].includes(j.kind)) return null;
+    if (!['site', 'company', 'person', 'niche', 'void'].includes(j.kind)) return null;
     const city = CITIES.find(c => c.toLowerCase() === String(j.city || '').toLowerCase()) || (ruleIntent && ruleIntent.city) || 'Алматы';
     let query = String(j.query || '').trim();
     if (!query) return null;
+    if (j.kind === 'site') {
+      const link = (query.match(require('./intent').URL_RE) || [])[0] || (String(text || '').match(require('./intent').URL_RE) || [])[0];
+      if (!link) return null;
+      let url = link.replace(/[.,;:!?)\]]+$/, ''); if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+      return { kind: 'site', query: url, city, limit: 1, name: String(j.company || j.name || '').trim() || (ruleIntent && ruleIntent.name) || undefined, by: lastProvider };
+    }
     const limit = Math.max(1, Math.min(20, Number(j.limit) || (ruleIntent && ruleIntent.limit) || 10));
     if (j.kind === 'company') {
       const names = query.split(/[;\n]+/).map(x => x.trim()).filter(Boolean);
