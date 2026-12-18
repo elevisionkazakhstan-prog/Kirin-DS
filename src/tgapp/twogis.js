@@ -73,7 +73,7 @@ function unwrap2gisUrl(c) {
 
 function parseItem(it) {
   const name = cleanName(it.name || '');
-  const phones = []; const emails = []; const sites = []; const socials = [];
+  const phones = []; const emails = []; const sites = []; const socials = []; const socialHandles = [];
   for (const cg of it.contact_groups || []) {
     for (const c of cg.contacts || []) {
       const t = c.type;
@@ -87,6 +87,13 @@ function parseItem(it) {
         const { site, social } = unwrap2gisUrl(c);
         if (site && !sites.includes(site)) sites.push(site);
         else if (social && !socials.includes(social)) socials.push(social);
+      } else if (/^(instagram|facebook|tiktok|youtube|telegram|whatsapp|vkontakte|vk)$/i.test(t || '')) {
+        const u = String(c.url || c.value || '').trim();
+        if (/^https?:\/\//i.test(u) && !socials.includes(u)) socials.push(u);
+        if (/^instagram$/i.test(t || '')) {
+          const m = u.match(/instagram\.com\/([A-Za-z0-9_.]+)/i);
+          if (m && !socialHandles.includes(m[1])) socialHandles.push(m[1]);
+        }
       }
     }
   }
@@ -97,7 +104,7 @@ function parseItem(it) {
   } else if (ad && ad.name) address = ad.name;
   const rubric = ((it.rubrics || []).find(r => r.kind === 'primary') || (it.rubrics || [])[0] || {}).name || '';
   const city = (() => { const a = (it.adm_div || []).find(x => x.type === 'city' || x.type === 'locality'); return a ? a.name : ''; })();
-  return { id: it.id, name, phones, emails, websites: sites, socials, address, rubric, city };
+  return { id: it.id, name, phones, emails, websites: sites, socials, instagram: socialHandles[0] || '', address, rubric, city };
 }
 
 // Поиск компаний/филиалов в городе. Возвращает массив {name, phones[], emails[], websites[], address, rubric}.

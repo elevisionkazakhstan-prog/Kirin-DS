@@ -28,7 +28,8 @@ async function getProfile(username) {
       website: u.external_url || '', followers: u.edge_followed_by?.count || 0, id: u.id || u.pk || '',
     };
   }
-  return null;
+  const htm = await getProfileHtml(h);
+  return htm || null;
 }
 
 

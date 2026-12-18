@@ -152,10 +152,12 @@ async function researchCompany(h, name, city, onProgress, hint) {
   c.website = (hint && hint.websites && hint.websites[0]) || await findSite(name, city);
   if (hint && hint.phones) c.phones.push(...hint.phones.map(p => ({ number: p, kind: 'mobile' })));
   if (hint && hint.emails) c.emails.push(...hint.emails);
-  if (!c.website) { c.notes.push('сайт не найден в веб-поиске'); return { company: c, contacts: [], hint }; }
+  if (hint && hint.instagram) c.instagram = hint.instagram.replace(/^@/, '');
+  if (hint && hint.socials && hint.socials.length) c.social = hint.socials.slice(0, 6);
+  if (!c.website && !c.instagram) { c.notes.push('сайт не найден в веб-поиске'); return { company: c, contacts: [], hint }; }
+  if (c.website) { try { await net.profileSite(h, c, 4); } catch { /* */ } }
   try {
-    await net.profileSite(h, c, 4);
-    onProgress(`Изучаю сайт ${new URL(c.website).host}`);
+    onProgress(c.website ? `Изучаю сайт ${new URL(c.website).host}` : `Изучаю Instagram @${c.instagram}`);
     const hhArea = city && /астан/i.test(city) ? 'astana' : 'almaty';
     const lk = keys(); const hasLi = true;
     const lg = await lpr.research(h, c, { area: hhArea, maxPages: 8, maxArticles: 2, doNews: true, doHh: true, doTg: false, doLinkedin: hasLi, linkedinKeys: lk, maxLinkedinQueries: 2, timeout: 9000 });

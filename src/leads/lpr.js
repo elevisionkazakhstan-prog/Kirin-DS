@@ -140,6 +140,10 @@ async function deepSite(http, c, { maxPages = 18, timeout } = {}) {
       const wb = await http.get('https://web.archive.org/web/2024id_/' + u, { robots: false, timeout: Math.max(timeout || 0, 12000) }).catch(() => '');
       if (wb && wb.length > 500 && !/just a moment/i.test(wb)) h = wb;
     }
+    if (!h || (/just a moment|enable javascript|checking your browser|cf-browser-verification/i.test(h) && h.length < 8000)) {
+      const jr = await http.get('https://r.jina.ai/' + u, { robots: false, timeout: Math.max(timeout || 0, 15000) }).catch(() => '');
+      if (jr && jr.length > 300 && !/Just a moment/i.test(jr)) h = '<html><body><pre>' + jr.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</pre></body></html>';
+    }
     return h || '';
   };
   let html = await fetchHtml(start);

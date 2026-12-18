@@ -53,7 +53,8 @@ async function askSearch(chatId, userId, sessionId, text) {
   try { brain = await require('./llm').summarize(result, intent, brief); } catch (e) { brain = ''; }
   const out = brain ? `${brain}\n\n${brief}${tail}` : brief + tail;
   store.addMessage(sid, userId, 'assistant', out, { search_id: searchId });
-  const kb = [...(openButton() || []), ...((result.contacts || []).some(x => x.void_prompt) ? [{ text: '🔎 Открыть @Voidtebot', url: 'https://t.me/Voidtebot' }] : [])];
+  const kb = [...(openButton() || [])];
+  if ((result.contacts || []).some(x => x.void_prompt)) kb.push([{ text: '🔎 Открыть @Voidtebot', url: 'https://t.me/Voidtebot' }]);
   await send(chatId, out, { reply_markup: kb.length ? { inline_keyboard: kb } : undefined });
   return sid;
 }
