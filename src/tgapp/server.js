@@ -27,6 +27,7 @@ function tgUser(req) {
   return { user: u, tg: v.user, startParam: v.startParam };
 }
 app.use((req, res, next) => {
+  if (req.path === '/api/diag') return next();
   const r = tgUser(req);
   if (r.error) { if (req.path.startsWith('/api/')) return res.status(401).json({ error: r.error }); return next(); }
   req.tgUser = r.user; req.tg = r.tg; req.startParam = r.startParam;
