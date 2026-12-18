@@ -15,15 +15,20 @@ function detectCity(text, fallback = 'Алматы') {
 }
 
 function cleanQuery(text) {
-  return String(text || '')
-    .replace(/^(дай|выведи|подбери|найди|найти|узнай|собери|покажи|мне|нужн[аыо]?|пожалуйста|контакты|список|лпр\w*|руководител\w*|директор\w*|топ[-\s]?\d+)\.?,?\s+/gi, '')
-    .replace(/^(?:топ[-\s]?\d+|\d{1,2})\s*(?:компаний|компании|контактов|контакт\w*|лпр\w*|мест|шт\.?|штук)?\s*/i, '')
+  let s = String(text || '').trim();
+  // Снимаем вводные слова и роли (до нескольких раз: «найди ЛПР в BI Group» → «BI Group»)
+  const lead = /^(?:дай|выведи|подбери|найди|найти|узнай|собери|покажи|мне|нужн[аыо]?|нужны|пожалуйста|хочу|контакты?|список|компани[а-яёa-z]*|лпр[а-яёa-z]*|руководител[а-яёa-z]*|директор[а-яёa-z]*|сотрудник[а-яёa-z]*|людей|топ[-\s]?\d+)(?:\s+(?:в|во|по|для|из))?\s+/gi;
+  for (let i = 0; i < 6; i++) { const n = s.replace(lead, ''); if (n === s) break; s = n; }
+  // Хвост после двоеточия/тире с ролями и критериями: «BI Group: маркетинг, директор»
+  s = s.replace(/\s*[:\-—]\s*(?:маркетинг[а-яёa-z]*|директор[а-яёa-z]*|руководител[а-яёa-z]*|сотрудник[а-яёa-z]*|лпр[а-яёa-z]*|кто\s+работает|контакт[а-яёa-z]*|телефон[а-яёa-z]*|почт[а-яёa-z]*|email|e-mail|сайт[а-яёa-z]*).*$/gi, '');
+  s = s.replace(/^(?:топ[-\s]?\d+|\d{1,2})\s*(?:компаний|компании|контактов|контакт\w*|лпр\w*|мест|шт\.?|штук)?\s*/i, '')
     .replace(/\s+(?:в|во|по|из|города?)\s+(алматы|алмате|астаны|астане|нур-султана|нур-султане|шымкента|шымкенте|караганды|караганде|актобе|тараза|таразе|павлодара|павлодаре|семея|семее|атырау|костаная|костанае|усть-каменогорска|усть-каменогорске|актау|кызылорды|кызылорде|туркестана|туркестане|петропавловска|петропавловске|уральска|уральске)(?![а-яёa-z])/gi, '')
     .replace(/\s+(?:с|и|где\s+есть|со)?\s*(?:телефонами|телефоном|номерами|контактами|контактами\s+лпр|почтой|email|e-mail|сайтами|адресами|отзывами)(?![а-яёa-z])/gi, '')
     .replace(/\s+(?:алматы|астана|нур-султан|шымкент|караганда|актобе|тараз|павлодар|семей|атырау|костанай|усть-каменогорск|актау|кызылорда|туркестан|петропавловск|уральск)\s*$/i, '')
-    .replace(/[,.;]+$/g, '')
+    .replace(/[,.;:]+$/g, '')
     .replace(/\s{2,}/g, ' ')
     .trim();
+  return s;
 }
 
 // kind: auto|company|person|niche; text — пользовательский ввод
@@ -35,14 +40,16 @@ function parse(text, kind = 'auto', opts = {}) {
   let n = opts.limit ? Number(opts.limit) : 0;
   const nm = raw.match(NUM_RE); if (!n && nm) n = Number(nm[1]);
   if (!n) { const m0 = low.match(/^(?:найди|найти|покажи|дай|подбери|нужно|нужны|хочу|мне)\s+(?:мне\s+)?(\d{1,2})(?!\d)/); if (m0) n = Number(m0[1]); }
-  const explicitTop = /топ[-\s]?\d|список|компани/i.test(raw);
+  if (!n) { const mt = low.match(/топ[-\s]?(\d{1,2})(?!\d)/); if (mt) n = Number(mt[1]); }
+  const explicitTop = /топ[-\s]?\d|список|компаний/i.test(raw);
 
   if (kind === 'person') {
     return { kind: 'person', query: cleanQuery(raw).replace(ROLE_HINT, '').trim() || raw, city, limit: 1 };
   }
   if (kind === 'company') {
     // можно перечислить несколько компаний: через запятую, перевод строки или «;»
-    const names = raw.split(/[\n;,]+/).map(cleanQuery).filter(Boolean);
+    const whole = cleanQuery(raw) || raw;
+    const names = whole.split(/[\n;,]+/).map(x => x.trim()).filter(Boolean);
     return { kind: 'company', query: names.length > 1 ? names.slice(0, 20) : names[0] || raw, city, limit: names.length > 1 ? names.length : (n || 3) };
   }
   if (kind === 'niche') {
@@ -59,7 +66,8 @@ function parse(text, kind = 'auto', opts = {}) {
   if (PERSON_RE.test(probe) && !/(тоо|ао|ип|компания|group|center|центр|банк|school|school|clinic|клиника|market|studio|строй|моторс|kz)/i.test(probe)) {
     return { kind: 'person', query: probe, city, limit: 1 };
   }
-  const names = raw.split(/[\n;,]+/).map(cleanQuery).filter(Boolean);
+  const whole = cleanQuery(raw) || raw;
+    const names = whole.split(/[\n;,]+/).map(x => x.trim()).filter(Boolean);
   return { kind: 'company', query: names.length > 1 ? names.slice(0, 20) : names[0] || raw, city, limit: names.length > 1 ? names.length : (n || 3) };
 }
 
