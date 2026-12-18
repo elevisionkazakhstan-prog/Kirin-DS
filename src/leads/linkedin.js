@@ -69,7 +69,7 @@ const COMPANY_WORD = /^(group|company|holding|clinic|bank|school|hotel|restauran
 function looksPersonName(s) {
   const w = String(s || '').trim().split(/\s+/);
   if (w.length < 2 || w.length > 4) return false;
-  if (!w.every(x => /^[\p{Lu}][\p{L}'’.-]*$/u.test(x))) return false;
+  if (!w.every((x, i) => /^[\p{Lu}][\p{L}'’.-]*$/u.test(x) || (i === 0 && /^[\p{Ll}][\p{L}'’.-]{2,}$/u.test(x) && /^[\p{Lu}]/u.test(w[1] || '')))) return false;
   if (w.some(x => COMPANY_WORD.test(x.replace(/[.,]/g, '')))) return false;
   return !/^(linkedin|marketing|director|manager|head|ceo)$/i.test(w[0]);
 }
@@ -138,10 +138,37 @@ const FREE = [
   { name: 'searx', url: 'https://searx.be/search', params: q => ({ q }) },
   { name: 'searx', url: 'https://baresearch.org/search', params: q => ({ q }) },
 ];
+// Бесплатный резерв: DuckDuckGo через публичный прокси r.jina.ai (обходит капчу и блокировки IP).
+function parseJinaMarkdown(md) {
+  const out = [], lines = String(md || '').split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    const m = lines[i].match(/^#{2,3}\s*\[([^\]]+)\]\(([^)]+)\)/);
+    if (!m) continue;
+    let url = resolveUrl(m[2], 'https://duckduckgo.com/');
+    let snip = '';
+    for (let j = i + 1; j < Math.min(lines.length, i + 14); j++) {
+      if (/^#{2,3}\s+\[/.test(lines[j])) break;
+      const t = decode(lines[j].replace(/!\[.*?\]\([^)]*\)/g, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*_`]/g, '')).trim();
+      if (t.length > snip.length) snip = t;
+    }
+    out.push({ url: cleanProfileUrl(url), title: decode(m[1]).trim(), snippet: snip.slice(0, 400) });
+  }
+  return out;
+}
+async function jinaDdg(http, q, timeout = 20000) {
+  const target = 'https://html.duckduckgo.com/html/?q=' + encodeURIComponent(q);
+  try {
+    const md = await http.get('https://r.jina.ai/' + target, { robots: false, timeout: Math.max(timeout, 25000), headers: { Accept: 'text/plain' } });
+    if (!md || !String(md).includes('Markdown Content')) return [];
+    return parseJinaMarkdown(md);
+  } catch { return []; }
+}
+
 async function searchWeb(http, q, { keys = {}, timeout = 10000 } = {}) {
   if (keys.serpapi) { try { const r = await serpapi(http, q, keys.serpapi); if (r) return { engine: 'serpapi', results: r }; } catch { /* дальше */ } }
   if (keys.brave) { try { const r = await brave(http, q, keys.brave); if (r) return { engine: 'brave', results: r }; } catch { /* дальше */ } }
   if (keys.cseKey && keys.cseCx) { try { const r = await cse(http, q, keys.cseKey, keys.cseCx); if (r) return { engine: 'cse', results: r }; } catch { /* дальше */ } }
+  let best = { engine: '', results: [] };
   for (const e of FREE) {
     let body;
     try {
@@ -149,9 +176,15 @@ async function searchWeb(http, q, { keys = {}, timeout = 10000 } = {}) {
     } catch { continue; }
     if (!body) continue;
     const results = e.name === 'bing' ? parseRss(body) : extractResults(body, e.url);
-    if (results.some(r => /linkedin\.com\/in\//i.test(r.url))) return { engine: e.name, results };
+    const good = results.filter(r => /linkedin\.com\/in\//i.test(r.url) && r.title && r.title.length > 5).length;
+    if (good >= 1) return { engine: e.name, results };
+    if (good && !best.results.length) best = { engine: e.name, results };
   }
-  return { engine: '', results: [] };
+  // если бесплатные движки дали только адреса без должностей — идём через Jina+DuckDuckGo
+  const jr = await jinaDdg(http, q, timeout);
+  const jgood = jr.filter(r => /linkedin\.com\/in\//i.test(r.url) && r.title).length;
+  if (jgood) return { engine: 'jina-ddg', results: jr };
+  return best.results.length ? best : { engine: '', results: jr };
 }
 
 // ---------- запросы ----------
@@ -231,6 +264,18 @@ async function searchProfiles(http, c, { keys = {}, maxQueries = 3, timeout = 10
     log.queries++;
     let r;
     try { r = await searchWeb(http, item.q, { keys, timeout }); } catch { continue; }
+    // строгие операторы (site:, кавычки, OR) бесплатные движки часто не понимают:
+    // повторяем упрощённым запросом через Jina+DuckDuckGo
+    if (!r?.results?.some(x => /linkedin\.com\/in\//i.test(x.url)) && !item.kind.startsWith('loose')) {
+      const cityQ = c.city ? ' ' + c.city : '';
+      const looseQ = item.kind === 'marketing'
+        ? `${c.name}${cityQ} директор по маркетингу linkedin.com/in`
+        : `${c.name}${cityQ} генеральный директор основатель linkedin.com/in`;
+      try {
+        const jr = await jinaDdg(http, looseQ, timeout);
+        if (jr.some(x => /linkedin\.com\/in\//i.test(x.url))) r = { engine: 'jina-ddg', results: jr };
+      } catch { /* остаёмся без результата */ }
+    }
     if (!r?.results?.length) continue;
     log.engine = log.engine || r.engine;
     const li = r.results.filter(x => /linkedin\.com\/(in|company)\//i.test(x.url));
@@ -253,4 +298,4 @@ async function searchProfiles(http, c, { keys = {}, maxQueries = 3, timeout = 10
   return { log, people };
 }
 
-module.exports = { searchProfiles, searchWeb, nameFromSlug, positionFromSnippet, extractResults, parseRss, parseTitle, looksPersonName, mentionsCompany, companyTokens, buildQueries, parseProfileResult, _decode: decode, _stripTags: stripTags };
+module.exports = { searchProfiles, searchWeb, jinaDdg, parseJinaMarkdown, nameFromSlug, positionFromSnippet, extractResults, parseRss, parseTitle, looksPersonName, mentionsCompany, companyTokens, buildQueries, parseProfileResult, _decode: decode, _stripTags: stripTags };
