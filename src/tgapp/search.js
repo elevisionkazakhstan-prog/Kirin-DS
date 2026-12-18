@@ -181,6 +181,14 @@ async function researchWithin(http, c, opts, budget = RESEARCH_BUDGET_MS) {
     return lg;
   } finally { clearTimeout(timer); }
 }
+// имя компании из домена: audi-almaty.kz → Audi Almaty (для поиска людей в LinkedIn/прессе)
+function nameFromDomain(domain) {
+  const label = String(domain || '').replace(/^www\./, '').split('.').slice(0, -1).pop() || '';
+  const words = label.split(/[-_]+/).filter(w => /^[a-z]{2,}$/i.test(w) && !/^(kz|ru|com|net|org|info|site|online|group|company|official|auto|shop|store)$/i.test(w));
+  if (!words.length) return '';
+  return words.map(w => w[0].toUpperCase() + w.slice(1).toLowerCase()).join(' ');
+}
+
 async function searchSite({ query, name, city }, onProgress = () => {}) {
   const h = http();
   let url = String(query || '').trim();
@@ -193,18 +201,23 @@ async function searchSite({ query, name, city }, onProgress = () => {}) {
     let html = ''; try { html = await h.get(u.href, { timeout: 15000 }); } catch { /* */ }
     companyName = nameFromHtml(html || '', domain);
   }
+  // заголовок вида «Официальный дилер Audi в г. Алматы» плохо ищется в LinkedIn — берём короткое имя из домена
+  const searchName = (!name && /[.]|\bв\s+г\.|официальн|дилер|сайт|интернет-магазин/i.test(companyName)) ? (nameFromDomain(domain) || companyName) : companyName;
   const c = core.newCompany(companyName, city || 'Алматы');
+  c.name = searchName || companyName;
   c.website = u.href;
   try { await net.profileSite(h, c, 4); } catch { /* */ }
   try {
     const hhArea = city && /астан/i.test(city) ? 'astana' : 'almaty';
-    const lg = await researchWithin(h, c, { area: hhArea, maxPages: 30, maxArticles: 3, doNews: true, doHh: true, doTg: true, doLinkedin: true, linkedinKeys: keys(), maxLinkedinQueries: 4, timeout: 12000 });
+    const lg = await researchWithin(h, c, { area: hhArea, maxPages: 30, maxArticles: 3, doNews: true, doHh: true, doTg: true, doLinkedin: true, linkedinKeys: keys(), maxLinkedinQueries: 4, timeout: 12000, siteBudget: 25000 });
     c.lpr_log = lg;
   } catch (e) { c.notes.push('ошибка: ' + e.message); }
   if (process.env.SEARCH_DEBUG !== '0') console.log('[site]', url, '| name:', companyName, '| people:', c.people.length, '|', JSON.stringify(c.lpr_log || {}).slice(0, 600));
   let rows = companyContacts(c, { all: true, limit: 60 });
   // люди без должности из Instagram-подписчиков — не люди компании, убираем
   rows = rows.filter(x => !(/подписчик|instagram/i.test(x.position || '') && !x.phone && !x.email));
+  // «должность» из новостного заголовка («... подарил Audi Q8 отцу») — не должность
+  rows = rows.filter(x => !(x.position && (x.position.length > 48 || /(подарил|подарила|рассказал|заявил|назначил|получил|купил|продал|победил|посетил|вручил|подарила|объявил)/i.test(x.position))));
   const hint = { phones: (c.phones || []).map(p => p.number), emails: c.emails || [], websites: [c.website], address: '' };
   if (!rows.length) rows = mergeHintContacts(rows, companyName, hint);
   return { contacts: rows, companies: [{ name: companyName, website: c.website, status: c.lpr?.status || '', reason: c.lpr?.reason || '', people: (c.people || []).length }], site: url };
@@ -224,7 +237,7 @@ async function researchCompany(h, name, city, onProgress, hint) {
     onProgress(c.website ? `Изучаю сайт ${new URL(c.website).host}` : `Изучаю Instagram @${c.instagram}`);
     const hhArea = city && /астан/i.test(city) ? 'astana' : 'almaty';
     const lk = keys(); const hasLi = true;
-    const lg = await researchWithin(h, c, { area: hhArea, maxPages: 8, maxArticles: 2, doNews: true, doHh: true, doTg: false, doLinkedin: hasLi, linkedinKeys: lk, maxLinkedinQueries: 2, timeout: 9000 }, 45000);
+    const lg = await researchWithin(h, c, { area: hhArea, maxPages: 8, maxArticles: 2, doNews: true, doHh: true, doTg: false, doLinkedin: hasLi, linkedinKeys: lk, maxLinkedinQueries: 2, timeout: 9000, siteBudget: 25000 }, 60000);
     c.lpr_log = lg;
   } catch (e) { c.notes.push('ошибка: ' + e.message); }
   if (process.env.SEARCH_DEBUG !== '0') console.log('[company]', name, '| site:', c.website || '-', '| people:', c.people.length, '|', JSON.stringify(c.lpr_log || {}).slice(0, 600));

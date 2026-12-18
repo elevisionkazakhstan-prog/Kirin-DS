@@ -145,18 +145,22 @@ function pageScore(url) {
   for (const [re, sc] of PRIORITY) if (re.test(decodeURIComponent(url))) return sc;
   return 9;
 }
-async function deepSite(http, c, { maxPages = 18, timeout } = {}) {
+async function deepSite(http, c, { maxPages = 18, timeout, budget } = {}) {
   const start = normUrl(c.website || '');
   const res = { pages: [], people: 0, error: '', tg: [] };
   if (!start) return res;
+  // у сайта свой лимит времени: медленный/недоступный сайт не должен съедать весь бюджет поиска
+  const t0 = Date.now();
+  const over = () => !!budget && Date.now() - t0 > budget;
   const fetchHtml = async (u) => {
+    if (over()) return '';
     let h = await http.get(u, { timeout }).catch(() => '');
     if (!h || (/just a moment|enable javascript|checking your browser|cf-browser-verification/i.test(h) && h.length < 8000)) {
-      const wb = await http.get('https://web.archive.org/web/2024id_/' + u, { robots: false, timeout: Math.max(timeout || 0, 12000) }).catch(() => '');
+      const wb = over() ? '' : await http.get('https://web.archive.org/web/2024id_/' + u, { robots: false, timeout: Math.max(timeout || 0, 12000) }).catch(() => '');
       if (wb && wb.length > 500 && !/just a moment/i.test(wb)) h = wb;
     }
     if (!h || (/just a moment|enable javascript|checking your browser|cf-browser-verification/i.test(h) && h.length < 8000)) {
-      const jr = await http.get('https://r.jina.ai/' + u, { robots: false, timeout: Math.max(timeout || 0, 15000) }).catch(() => '');
+      const jr = over() ? '' : await http.get('https://r.jina.ai/' + u, { robots: false, timeout: Math.max(timeout || 0, 15000) }).catch(() => '');
       if (jr && jr.length > 300 && !/Just a moment/i.test(jr)) {
         // markdown-ссылки Jina превращаем в обычные <a>, иначе обход страниц теряет ссылки на «Команду» и «О нас»
         const md = jr.replace(/&/g, '&amp;').replace(/</g, '&lt;')
@@ -206,10 +210,11 @@ async function deepSite(http, c, { maxPages = 18, timeout } = {}) {
   try {
     const origin = new URL(start).origin;
     const smUrl = origin + '/sitemap.xml';
-    const sm = await fetchHtml(smUrl);
+    const sm = over() ? '' : await fetchHtml(smUrl);
     let locs = locsOf(sm);
     const subs = locs.filter(u => /\.xml(\?|$)/i.test(u)).slice(0, 5);
     for (const sub of subs) {
+      if (over()) break;
       const xml = await fetchHtml(sub);
       locs = locs.concat(locsOf(xml));
     }
@@ -227,7 +232,7 @@ async function deepSite(http, c, { maxPages = 18, timeout } = {}) {
   seen.add(start);
   await visit(start, html);
   let n = 1;
-  while (queue.length && n < maxPages) {
+  while (queue.length && n < maxPages && !over()) {
     queue.sort((a, b) => a.score - b.score);
     const { href } = queue.shift();
     if (res.pages.includes(href)) continue;
@@ -547,9 +552,9 @@ function csv(companies, opts) {
 }
 
 // Полная цепочка по компании (то, что вызывается после сбора компании)
-async function research(http, c, { niche, area, maxPages = 18, maxArticles = 3, doNews = true, doHh = true, doTg = true, doLinkedin = true, doInstagram = true, linkedinKeys = {}, maxLinkedinQueries = 3, verifyEmail = false, timeout } = {}) {
+async function research(http, c, { niche, area, maxPages = 18, maxArticles = 3, doNews = true, doHh = true, doTg = true, doLinkedin = true, doInstagram = true, linkedinKeys = {}, maxLinkedinQueries = 3, verifyEmail = false, timeout, siteBudget } = {}) {
   const log = {};
-  log.site = await deepSite(http, c, { maxPages, timeout });
+  log.site = await deepSite(http, c, { maxPages, timeout, budget: siteBudget });
   let igInfo = null;
   if (doInstagram && c.instagram) {
     try {
@@ -580,14 +585,15 @@ async function research(http, c, { niche, area, maxPages = 18, maxArticles = 3, 
     log.tg = [];
     for (const nm of log.site.tg.slice(0, 2)) log.tg.push(await telegramChannel(http, nm, c, { timeout }));
   }
-  if (doNews) log.news = await newsSearch(http, c, { maxArticles, timeout });
   if (doHh) log.hh = await hhContacts(http, c, area, { timeout });
+  // LinkedIn — раньше прессы: именно там ФИО и должности, а бюджет времени конечный
   if (doLinkedin) {
     try {
       log.linkedin = await linkedinMod.searchProfiles(http, c, { keys: linkedinKeys, maxQueries: maxLinkedinQueries, timeout });
       for (const p of log.linkedin.people || []) mergePerson(c, p);
     } catch (e) { log.linkedin = { error: e.message }; }
   }
+  if (doNews) log.news = await newsSearch(http, c, { maxArticles, timeout });
   // рабочий email: MX домена + шаблон адреса по ФИО (гипотеза, уверенность 1)
   const em = await emailMod.enrich(c, { verify: verifyEmail, timeout }).catch(e => ({ error: e.message }));
   finalize(c, {});

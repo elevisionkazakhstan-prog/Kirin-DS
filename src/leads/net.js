@@ -285,12 +285,12 @@ async function hhSignals(http, c, area) {
 async function profileSite(http, c, maxPages = 3) {
   if (!c.website) return;
   const url = /^https?:/.test(c.website) ? c.website : 'https://' + c.website;
-  const html = await http.get(url);
+  const html = await http.get(url, { timeout: 9000 });
   if (!html) { c.notes.push('сайт не открылся или закрыт для роботов'); return; }
   core.addSource(c, url);
   const links = core.parsePage(html, url, c);
   for (const l of links.slice(0, Math.max(0, maxPages - 1))) {
-    const page = await http.get(l);
+    const page = await http.get(l, { timeout: 7000 });
     if (page) { core.addSource(c, l); core.parsePage(page, l, c); }
   }
 }
