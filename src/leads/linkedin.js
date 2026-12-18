@@ -201,8 +201,8 @@ function buildQueries(c) {
   out.push({ kind: 'company', q: `site:linkedin.com/company "${name}"` });
   // запасные запросы без операторов: бесплатные поисковики часто ломаются на site: и кавычках
   const city = c.city ? ' ' + c.city : '';
-  out.push({ kind: 'loose-marketing', q: `${name}${city} директор по маркетингу маркетолог linkedin.com/in` });
-  out.push({ kind: 'loose-ceo', q: `${name}${city} генеральный директор основатель linkedin.com/in` });
+  out.push({ kind: 'loose-marketing', q: `${name}${city} маркетолог linkedin.com/in` });
+  out.push({ kind: 'loose-ceo', q: `${name}${city} директор linkedin.com/in` });
   return out;
 }
 // имя из адреса профиля: /in/timur-malikov → Тимур Маликов (латиницей, как в профиле)
@@ -269,8 +269,8 @@ async function searchProfiles(http, c, { keys = {}, maxQueries = 3, timeout = 10
     if (!r?.results?.some(x => /linkedin\.com\/in\//i.test(x.url)) && !item.kind.startsWith('loose')) {
       const cityQ = c.city ? ' ' + c.city : '';
       const looseQ = item.kind === 'marketing'
-        ? `${c.name}${cityQ} директор по маркетингу linkedin.com/in`
-        : `${c.name}${cityQ} генеральный директор основатель linkedin.com/in`;
+        ? `${c.name}${cityQ} маркетолог linkedin.com/in`
+        : `${c.name}${cityQ} директор linkedin.com/in`;
       try {
         const jr = await jinaDdg(http, looseQ, timeout);
         if (jr.some(x => /linkedin\.com\/in\//i.test(x.url))) r = { engine: 'jina-ddg', results: jr };
